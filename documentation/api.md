@@ -46,14 +46,14 @@ Demo prices and stock are fictional. Do not use them for live checkout, real sto
 ## Guest checkout
 
 - `POST /orders` creates a guest cash-on-delivery order.
-- Required customer fields: `name`, `phone`, `city`, and `address`. Email, address details, and notes are optional.
+- Required customer fields: `name`, `phone`, and `address`. The customer must also submit an active `shipping_zone_id`; email, address details, and notes are optional.
 - Items contain `variant_id` and `quantity`. The server always reloads variant prices and stock; client-submitted prices are never accepted.
 - Order creation runs in a database transaction, locks requested variants, reserves stock, and records inventory movements.
-- New orders use `pending_confirmation` status. Delivery fees are not yet configured and are confirmed with the customer before acceptance; the initial total is the merchandise subtotal.
+- New orders use `pending_confirmation` status. The server calculates the delivery fee from the selected active shipping zone, applies its optional free-shipping threshold, and snapshots the selected governorate, area, and fee on the order.
 - Demo products are deliberately rejected by the order endpoint. The sample catalog is for display only.
 
 
-## Admin API
+## Shipping administration\n\n- `GET /api/v1/shipping-zones` returns active zones only.\n- Admins with `super_admin` or `order_manager` roles can manage zones through `GET/POST /admin-api/shipping-zones` and `PATCH /admin-api/shipping-zones/{id}`.\n- Each zone stores governorate, area, delivery fee in piastres, optional free-shipping threshold, estimated delivery days, active status, and display order.\n- The order endpoint recalculates fees from database values; browser-submitted fees and totals are never trusted.\n\n## Admin API
 
 Admin routes use the same-origin Laravel web session and CSRF protection under `/admin-api`:
 
