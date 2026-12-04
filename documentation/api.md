@@ -96,7 +96,7 @@ Customer account endpoints use the same-origin Laravel web session and CSRF prot
 
 Password reset email delivery requires production SMTP configuration. Set `FRONTEND_URL` to the public HTTPS storefront URL and configure `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME`, `MAIL_FROM_ADDRESS`, and `MAIL_FROM_NAME`. The example environment uses the log mailer for local development only; it does not deliver email.
 
-## Customer wishlist
+## Customer order history\n\nAuthenticated customer endpoints use the same-origin session under `/account-api` and return only orders whose `user_id` matches the signed-in customer:\n\n- `GET /account-api/orders` returns the customer's paginated order history (10 per page), including order number, status, total, date, and item count.\n- `GET /account-api/orders/{orderNumber}` returns that customer's order snapshot, item/variant snapshots, totals, and public status timeline. An order belonging to another account returns 404.\n- `POST /account-api/orders/claim` links a previous guest order using its exact order number and checkout phone number. The order can be claimed only while unlinked or already linked to the same account; an order linked to another account cannot be claimed. The endpoint is rate-limited.\n- Existing guest checkout and public order tracking are unchanged. The nullable `orders.user_id` migration preserves existing guest orders; customers can claim them from their account page.\n\n## Customer wishlist
 
 Wishlist endpoints require an authenticated, active customer session and CSRF protection for write requests:
 
