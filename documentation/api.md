@@ -64,6 +64,7 @@ Admin routes use the same-origin Laravel web session and CSRF protection under `
 - `GET /admin-api/orders`, `GET /admin-api/orders/{id}`, `PATCH /admin-api/orders/{id}/status`.
 - `GET/POST /admin-api/categories`, `PATCH/DELETE /admin-api/categories/{id}`.
 - `GET /admin-api/attributes` supplies configured variant values.
+- `POST /admin-api/products/{id}/images` accepts multiple sequential image uploads (JPEG, PNG, WebP; up to 5 MB each); `DELETE /admin-api/products/{id}/images/{image}` removes an image.
 - `GET/POST /admin-api/products`, `PATCH/DELETE /admin-api/products/{id}`, `PATCH /admin-api/variants/{id}`.
 - Catalog management is limited to `super_admin` and `product_manager`; order management is limited to `super_admin`, `order_manager`, and `customer_support`.
 
