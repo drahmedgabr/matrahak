@@ -1,0 +1,62 @@
+name: Bootstrap dependency lockfiles
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/bootstrap-lockfiles.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  generate-lockfiles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+
+      - name: Generate frontend lockfile
+        working-directory: frontend
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: sqlite3, pdo_sqlite
+          tools: composer:v2
+
+      - name: Generate backend lockfile
+        working-directory: backend
+        run: composer update --no-install --no-interaction --prefer-dist --no-progress
+
+      - name: Verify frontend with locked dependencies
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Verify backend with locked dependencies
+        working-directory: backend
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env
+          php artisan test --display-warnings
+
+      - name: Commit lockfiles to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add frontend/package-lock.json backend/composer.lock
+          if git diff --cached --quiet; then
+            echo "Lockfiles are already up to date."
+            exit 0
+          fi
+          git commit -m "build: add reproducible dependency lockfiles"
+          git push origin HEAD:main
