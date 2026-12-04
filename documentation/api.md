@@ -52,7 +52,8 @@ Demo prices and stock are fictional. Do not use them for live checkout, real sto
 - `POST /orders` creates a guest cash-on-delivery order.
 - Required customer fields: `name`, `phone`, and `address`. The customer must also submit an active `shipping_zone_id`; email, address details, and notes are optional.
 - Items contain `variant_id` and `quantity`. The server always reloads variant prices and stock; client-submitted prices are never accepted.
-- Order creation runs in a database transaction, locks requested variants, reserves stock, and records inventory movements.
+- The client must send a UUID in the `Idempotency-Key` header. Keep the same key for retries of the same checkout attempt. A repeated key with the same normalized payload returns the original order (HTTP 200) without reserving stock or consuming a coupon again; reusing the key with different order data returns HTTP 409. A new checkout attempt must use a new key.
+- Order creation and the idempotency record are committed in one database transaction; the transaction locks requested variants, reserves stock, and records inventory movements.
 - New orders use `pending_confirmation` status. The server calculates the delivery fee from the selected active shipping zone, applies its optional free-shipping threshold, and snapshots the selected governorate, area, and fee on the order.
 - Demo products are deliberately rejected by the order endpoint. The sample catalog is for display only.
 
