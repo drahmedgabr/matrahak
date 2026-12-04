@@ -10,6 +10,7 @@ All catalog endpoints are public and return JSON. Prices are integer piastres (E
 |---|---|---|
 | GET | `/health` | API health check |
 | GET | `/categories` | Active categories with published product counts |
+| GET | `/catalog-filters` | Active brands and filterable attribute values used by visible products |
 | GET | `/products` | Paginated published product list |
 | GET | `/products/{slug}` | Product details, images, variants, and attributes |
 | GET | `/shipping-zones` | Active delivery zones and fees |
@@ -22,6 +23,10 @@ All catalog endpoints are public and return JSON. Prices are integer piastres (E
 - `category`: category slug.
 - `search`: matches product name and short description.
 - `featured`: boolean; set to `true` to return featured products only.
+- `brand`: active brand slug.
+- `min_price` / `max_price`: inclusive price bounds in integer piastres; sale price is used when present.
+- `attributes[slug]`: selected value for a filterable product attribute (for example, `attributes[demo-size]=2-3 سنوات`). Multiple attributes are combined against the same active variant.
+- `sort`: `newest` (default), `price_asc`, or `price_desc`.
 - `per_page`: 1–48; defaults to 12.
 
 Product list results include a primary `image_url`, category, demo marker, available variants, and minimum/maximum price in piastres. Detail results also include the image gallery.
