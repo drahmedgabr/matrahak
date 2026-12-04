@@ -16,13 +16,24 @@ class CouponController extends Controller
         $data = $request->validate([
             'code' => ['required', 'string', 'max:40'],
             'items' => ['required', 'array', 'min:1', 'max:20'],
-            'items.*.variant_id' => ['required', 'integer', 'distinct', 'exists:product_variants,id'],
+            'items.*.variant_id' => ['required', 'integer', 'distinct'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:10'],
         ]);
 
+        $variantIds = collect($data['items'])->pluck('variant_id')->all();
+        $variants = ProductVariant::query()
+            ->with('product.category')
+            ->whereIn('id', $variantIds)
+            ->get()
+            ->keyBy('id');
+
+        if ($variants->count() !== count($variantIds)) {
+            throw ValidationException::withMessages(['items' => ['فيه منتج في السلة مش متاح حاليًا.']]);
+        }
+
         $subtotal = 0;
         foreach ($data['items'] as $item) {
-            $variant = ProductVariant::query()->with('product.category')->findOrFail($item['variant_id']);
+            $variant = $variants->get($item['variant_id']);
             if (! $variant->is_active || ! $variant->product || $variant->product->status !== 'published'
                 || ! $variant->product->category?->is_active || $variant->product->is_demo
                 || $variant->stock_quantity < $item['quantity']) {
