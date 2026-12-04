@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminBrandController;
 use App\Http\Controllers\Admin\AdminCatalogController;
 use App\Http\Controllers\Admin\AdminCouponController;
 use App\Http\Controllers\Admin\AdminDashboardController;
@@ -19,6 +20,10 @@ Route::prefix('admin-api')->group(function (): void {
     });
 
     Route::middleware(['auth', 'admin:catalog'])->group(function (): void {
+        Route::get('/brands', [AdminBrandController::class, 'index']);
+        Route::post('/brands', [AdminBrandController::class, 'store']);
+        Route::patch('/brands/{brand}', [AdminBrandController::class, 'update']);
+        Route::delete('/brands/{brand}', [AdminBrandController::class, 'destroy']);
         Route::get('/coupons', [AdminCouponController::class, 'index']);
         Route::post('/coupons', [AdminCouponController::class, 'store']);
         Route::patch('/coupons/{coupon}', [AdminCouponController::class, 'update']);
