@@ -13,7 +13,7 @@ class GuestOrderValidationTest extends TestCase
             ->assertJsonValidationErrors([
                 'customer.name',
                 'customer.phone',
-                'customer.city',
+                'shipping_zone_id',
                 'customer.address',
                 'items',
             ]);
