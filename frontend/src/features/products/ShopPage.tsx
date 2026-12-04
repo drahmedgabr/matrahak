@@ -49,6 +49,14 @@ export function ShopPage() {
     })
   }
 
+  const updatePage = (nextPage: number) => {
+    setParams((current) => {
+      const next = new URLSearchParams(current)
+      next.set('page', String(nextPage))
+      return next
+    })
+  }
+
   const updateAttribute = (slug: string, value: string) => {
     setParams((current) => {
       const next = new URLSearchParams(current)
@@ -170,9 +178,9 @@ export function ShopPage() {
       )}
       {productsQuery.data && productsQuery.data.last_page > 1 && (
         <nav className="catalog-pagination" aria-label="صفحات المنتجات">
-          <button type="button" disabled={page <= 1} onClick={() => updateParam('page', String(page - 1))}>السابق</button>
+          <button type="button" disabled={page <= 1} onClick={() => updatePage(page - 1)}>السابق</button>
           <span>صفحة {productsQuery.data.current_page} من {productsQuery.data.last_page}</span>
-          <button type="button" disabled={page >= productsQuery.data.last_page} onClick={() => updateParam('page', String(page + 1))}>التالي</button>
+          <button type="button" disabled={page >= productsQuery.data.last_page} onClick={() => updatePage(page + 1)}>التالي</button>
         </nav>
       )}
     </div>
