@@ -5,7 +5,7 @@ namespace App\\Http\\Controllers\\Admin;
 use App\\Http\\Controllers\\Controller;
 use Illuminate\\Http\\JsonResponse;
 use Illuminate\\Http\\Request;
-use Illuminate\\Support\\Facades\\Auth;
+use App\\Models\\User;\nuse Illuminate\\Support\\Facades\\Auth;
 use Illuminate\\Validation\\ValidationException;
 
 class AdminAuthController extends Controller
@@ -22,7 +22,12 @@ class AdminAuthController extends Controller
             'password' => ['required', 'string', 'max:255'],
         ]);
 
-        if (! Auth::attempt([...$credentials, 'is_active' => true])) {
+        $account = User::query()
+            ->where('email', $credentials['email'])
+            ->where('is_active', true)
+            ->first();
+
+        if (! $account?->isAdmin() || ! Auth::attempt([...$credentials, 'is_active' => true])) {
             throw ValidationException::withMessages([
                 'email' => ['بيانات الدخول غير صحيحة أو الحساب غير نشط.'],
             ]);
@@ -30,14 +35,6 @@ class AdminAuthController extends Controller
 
         $request->session()->regenerate();
         $user = $request->user();
-
-        if (! $user?->isAdmin()) {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            return response()->json(['message' => 'الحساب ده مش مصرح له بدخول لوحة الإدارة.'], 403);
-        }
 
         return response()->json([
             'data' => [
