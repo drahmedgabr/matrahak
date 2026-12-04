@@ -207,7 +207,7 @@ export function AdminPage() {
       </header>
       {error && <div className="admin-error" role="alert">{error}</div>}
       {isSuperAdmin && <StorefrontManager request={request} />}
-      {canManageCatalog && <BrandManager request={request} />
+      {canManageCatalog && <BrandManager request={request} />}
       {canManageCatalog && <CatalogManager request={request} />}
       {canManageCatalog && <CouponManager request={request} />}
       {canManageShipping && <ShippingManager request={request} />}
