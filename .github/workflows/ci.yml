@@ -16,7 +16,7 @@ jobs:
           node-version: 24
       - name: Install frontend dependencies
         working-directory: frontend
-        run: npm install
+        run: npm ci --no-audit --no-fund
       - name: Typecheck and build
         working-directory: frontend
         run: npm run build
