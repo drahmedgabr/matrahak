@@ -49,7 +49,7 @@ class Coupon extends Model
         }
 
         $discount = $this->type === 'percentage'
-            ? intdiv($subtotalPiastres * $this->value, 100)
+            ? intdiv($subtotalPiastres, 100) * $this->value + intdiv(($subtotalPiastres % 100) * $this->value, 100)
             : $this->value;
 
         if ($this->maximum_discount_piastres !== null) {
