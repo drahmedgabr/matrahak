@@ -1,6 +1,6 @@
 # MATRAHAK — Architecture & Implementation Plan
 
-**Status:** Phase 7 — Optimization and Deployment (frontend performance optimizations, reproducible dependency lockfiles, and admin order date-filter/index optimization committed and CI-verified; production hosting preflight pending)  
+**Status:** Phase 7 — Optimization and Deployment (frontend performance optimizations, reproducible dependency lockfiles, and admin order date-filter/index optimization committed and CI-verified; production hosting preflight pending; Wasabi private image storage accepted but not yet implemented)  
 **Target repository:** `drahmedgabr/matrahak`  
 **Default branch:** `main`  
 **Last updated:** 2026-12-04
@@ -106,7 +106,7 @@ Initial relational entities (trim or extend only when a real feature requires it
 | categories | parent_id, name, slug, image, is_active, sort_order |
 | brands | name, slug, is_active |
 | products | category_id, brand_id, name, slug, description, status |
-| product_images | product_id, path, alt_text, sort_order |
+| product_images | product_id, path/object key, storage disk, alt_text, sort_order |
 | attributes, attribute_values | reusable size/color/material definitions |
 | product_variants | product_id, SKU, option combination, price, sale price, stock |
 | inventory_movements | variant_id, quantity delta, reason, actor, timestamps |
@@ -213,7 +213,13 @@ Before deployment, verify from cPanel/SSH availability:
 
 The supplied web PHP information reports PHP 8.5.13 and lists the core extensions expected by Laravel. The PHP information page does not establish Composer availability or CLI PHP parity; verify both from cPanel Terminal before dependency installation. Build the frontend in a Node-capable development/CI environment and upload only static build output. No Node server is needed in production. Configure Laravel production environment, run migrations deliberately with backups, set storage permissions, disable debug, and verify API rewrites.
 
-## 10. Security, performance, and quality gates
+## 10. Private image storage decision — Wasabi
+
+The accepted image-storage decision is documented in [Wasabi Private Image Storage](wasabi-private-storage.md): uploaded storefront images will use a private Wasabi S3-compatible bucket, with Laravel as the only credential-bearing component. The backend will return pre-signed GET URLs with a configurable default lifetime of 240 minutes (4 hours). The database stores stable object keys and storage-disk metadata, never expiring signed URLs. Legacy local/external image references must remain readable during migration.
+
+The current repository still uploads product images to `backend/public/uploads/products` and stores local absolute URLs. The S3 Flysystem adapter is not present in the current Composer lockfile, and temporary URL generation, Wasabi upload/delete, frontend refresh behavior, and integration tests are not implemented yet. Do not configure a production private bucket or mark image storage complete until the dependency lockfile, migration compatibility, API resources, upload/delete lifecycle, and tests are complete. Production must verify bucket privacy, endpoint/region, least-privilege credentials, CORS for browser GET requests, and real signed URL behavior.
+
+## 11. Security, performance, and quality gates
 
 - Validate all data on the backend; use parameterized ORM queries and explicit API resources.
 - CSRF/CORS/cookie configuration must match the chosen deployment topology.
@@ -225,7 +231,7 @@ The supplied web PHP information reports PHP 8.5.13 and lists the core extension
 - Add tests for guest checkout, order ownership, admin RBAC, server-calculated totals, coupons, stock concurrency/cancellation, and order status history.
 - Review against OWASP Top 10; do not describe the system as completely secure based only on implementing controls.
 
-## 11. Delivery phases
+## 12. Delivery phases
 
 1. **Analysis & Architecture** — initial architecture and hosting/business-rule decisions.
 2. **Foundation** — create Vite/React/TypeScript frontend, Laravel API, environment examples, routing, API client, database connection, and UI foundation.
@@ -235,7 +241,7 @@ The supplied web PHP information reports PHP 8.5.13 and lists the core extension
 6. **Security & QA** — authorization, automated tests, edge cases, mobile/desktop end-to-end review.
 7. **Optimization & Deployment** — production build, cPanel deployment, backups, operational documentation.
 
-## 12. Decisions to confirm before production implementation
+## 13. Decisions to confirm before production implementation
 
 The following are not specified sufficiently to hard-code safely:
 
@@ -249,6 +255,6 @@ The following are not specified sufficiently to hard-code safely:
 
 Until confirmed, use environment/configuration and admin-managed records rather than inventing business values.
 
-## 13. Definition of done
+## 14. Definition of done
 
 A phase is complete only when its code is committed, documented, and verified with relevant tests or a clearly recorded reason tests could not run. No fake buttons, hardcoded catalog as production data, client-trusted pricing, exposed secrets, or claims of unverified deployment/security.
