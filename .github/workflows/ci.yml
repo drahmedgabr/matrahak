@@ -71,10 +71,16 @@ jobs:
           ln -s "$(dirname "$package_json")" node_modules/@playwright/test
       - name: Install Chromium
         working-directory: frontend
-        run: npm exec --yes --package=@playwright/test@1.57.0 -- playwright install --with-deps chromium
+        run: |
+          playwright_bin="$(find "$HOME/.npm/_npx" -path '*/node_modules/.bin/playwright' -print -quit)"
+          test -x "$playwright_bin"
+          "$playwright_bin" install --with-deps chromium
       - name: Run desktop and mobile browser journeys
         working-directory: frontend
-        run: npm run test:e2e
+        run: |
+          playwright_bin="$(find "$HOME/.npm/_npx" -path '*/node_modules/.bin/playwright' -print -quit)"
+          test -x "$playwright_bin"
+          "$playwright_bin" test
 
 
   backend-mysql:
