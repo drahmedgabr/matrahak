@@ -2,14 +2,16 @@
 
 ## Latest automated verification
 
-The GitHub Actions workflow for commit `ad6c16f1708a30c9e9706506631dc7805ae26e6b` completed successfully:
+The GitHub Actions workflow for commit `fa7132fe72f1b706a3a93463a84bf790c0173050` completed successfully:
 
 - Backend PHP syntax checks: passed.
-- Laravel feature suite on SQLite: **73 tests passed, 1 MySQL-only concurrency test skipped, 333 assertions**.
-- Laravel feature suite on **MySQL 8.4 / InnoDB**: **74 tests passed, 338 assertions**, including the simultaneous checkout/overselling test.
+- Composer dependency audit: passed.
+- npm dependency audit at the high-severity threshold: passed.
+- Laravel feature suite on SQLite: **76 tests passed, 1 MySQL-only concurrency test skipped, 339 assertions**.
+- Laravel feature suite on **MySQL 8.4 / InnoDB**: **77 tests passed, 344 assertions**, including the simultaneous checkout/overselling test.
 - Frontend TypeScript check and Vite production build: passed.
 - Playwright browser E2E: **6 tests passed** across desktop Chromium and mobile Chromium (customer registration with validation recovery, wishlist add/remove, guest checkout with coupon validation/order tracking, and admin order confirmation).
-- CI run: https://github.com/drahmedgabr/matrahak/actions/runs/47337579254
+- CI run: https://github.com/drahmedgabr/matrahak/actions/runs/47338655394
 
 The backend suite now runs against both in-memory SQLite and MySQL 8.4/InnoDB in CI. The MySQL-only concurrency test starts two independent PHP processes behind a shared barrier and submits separate checkout requests for the same final unit. It verifies exactly one request succeeds, one is rejected, one order is created, and stock ends at zero. This exercises simultaneous requests and InnoDB row locking in CI, but does not establish compatibility with the exact MySQL version and configuration on the Namecheap hosting plan.
 
@@ -21,8 +23,11 @@ The backend suite now runs against both in-memory SQLite and MySQL 8.4/InnoDB in
 - Order status transition rules, cancellation stock release policy, inventory movement history, and public order tracking privacy.
 - Catalog filtering and sorting, wishlist authorization, public/private storefront settings, and endpoint rate limits.
 - Private product-image upload lifecycle using Laravel storage fakes, MIME/size validation, failure handling, legacy deletion traversal protection, and temporary URL expiry configuration.
-- Baseline HTTP security headers.
+- Baseline HTTP security headers on Laravel responses and the static storefront.
+- Static storefront CSP is shipped through `frontend/public/.htaccess`; CI verifies that it is copied into `frontend/dist`. Its effective enforcement still requires `mod_headers` and staging verification on the target host.
 - Sensitive account/admin API responses use `Cache-Control: no-store, private` with `Pragma: no-cache` and `Expires: 0`; regression tests ensure public API responses are not forced into that private policy.
+- Session cookies default to `Secure` when `APP_ENV=production` (unless explicitly overridden with `SESSION_SECURE_COOKIE`).
+- Successful privileged admin mutations are recorded in `admin_audit_logs` with actor, HTTP method, route, target model, response status, IP, and user agent. Request bodies are not stored.
 - Session cookies default to `Secure` when `APP_ENV=production` (unless explicitly overridden with `SESSION_SECURE_COOKIE`).
 - Simultaneous MySQL/InnoDB checkout race: two independent PHP processes compete for the last unit; exactly one order succeeds and inventory does not become negative.
 - Browser-level smoke journeys with mocked API responses; these verify UI flows and request payloads but do not replace live backend integration tests.
@@ -35,13 +40,12 @@ The backend suite now runs against both in-memory SQLite and MySQL 8.4/InnoDB in
 - [ ] Verify production SMTP delivery for password reset.
 - [ ] Verify Namecheap CLI PHP, PHP extensions, Composer, MySQL, writable directories, symlink/rewrite behavior, HTTPS/proxy behavior, and document-root routing.
 - [ ] Test backup and recovery, including a database backup before any production migration.
-- [ ] Complete the manual OWASP-oriented review. Source review has covered authentication/session flows, role middleware, customer order ownership, public tracking data, password-reset enumeration, upload validation, and rate limits; still assess CSP for the static frontend, CSRF behavior in a real browser, Composer/npm advisories, full admin audit coverage, and production proxy/HTTPS configuration.
-- [ ] Add a general admin audit trail for sensitive catalog, coupon, shipping, banner, and store-setting changes. Order status history and inventory movements are currently recorded, but they do not cover every administrative edit.
+- [ ] Complete the manual OWASP-oriented review. Source review and automated checks now cover authentication/session flows, role middleware, customer order ownership, public tracking data, password-reset enumeration, upload validation, rate limits, dependency advisories, baseline headers, CSP configuration, sensitive-response caching, and successful admin mutation audit logs. Still verify CSRF and CSP behavior on the real staging host, proxy/HTTPS handling, audit-log access/retention, and remaining OWASP categories.
 - [ ] Populate and verify the real catalog, approved product photography, shipping areas/fees, customer support details, and store policies. Demo products must not be used for live orders.
 
 ## Manual security review notes
 
-The source review found backend role checks on customer/admin routes, customer ownership checks before returning order details, a restricted public tracking response (no address or internal notes), generic password-reset responses that do not reveal account existence, rate limits on login/registration/password reset/order submission/coupon validation/order tracking, and image upload MIME/size checks with private Wasabi storage. These are code-level observations, not proof of security in the deployed environment. The absence of a configured Content-Security-Policy and a complete cross-feature admin audit trail remain explicit gaps.
+The source review found backend role checks on customer/admin routes, customer ownership checks before returning order details, a restricted public tracking response (no address or internal notes), generic password-reset responses that do not reveal account existence, rate limits on login/registration/password reset/order submission/coupon validation/order tracking, and image upload MIME/size checks with private Wasabi storage. The static storefront now ships a CSP policy and successful admin mutations are audited without storing request payloads. These are code-level observations, not proof of security in the deployed environment; real-host header enforcement, CSRF behavior, proxy handling, and audit-log operational controls still need staging verification.
 
 ## Manual staging smoke test
 
