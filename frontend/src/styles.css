@@ -371,3 +371,28 @@ button { font: inherit; }
 @media (max-width: 900px) {
   .catalog-admin-grid, .catalog-lists { grid-template-columns: 1fr; }
 }
+
+
+/* Shipping zones and checkout delivery selection */
+.shipping-manager { margin-top: 20px; }
+.shipping-manager .admin-section-heading h2 { display: flex; align-items: center; gap: 8px; }
+.shipping-manager-grid { display: grid; grid-template-columns: minmax(250px, .8fr) minmax(0, 1.2fr); gap: 18px; margin-top: 18px; align-items: start; }
+.shipping-form { display: grid; gap: 12px; padding: 17px; border: 1px solid #eeeae4; background: #faf9f7; border-radius: 6px 15px 6px 6px; }
+.shipping-form h3, .shipping-zone-list h3 { margin: 0 0 4px; font-size: 14px; }
+.shipping-form label { display: grid; gap: 6px; color: #6e685e; font-size: 10px; }
+.shipping-form input:not([type="checkbox"]) { width: 100%; min-width: 0; border: 1px solid #ded8ce; background: #fff; border-radius: 5px; padding: 10px; font: inherit; font-size: 11px; color: #292820; }
+.shipping-form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.shipping-form .shipping-active { display: flex; align-items: center; gap: 8px; }
+.shipping-form-actions { display: flex; gap: 8px; align-items: center; }
+.shipping-form-actions .primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 0; cursor: pointer; }
+.shipping-zone-list { display: grid; gap: 8px; }
+.shipping-zone-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 12px; border: 1px solid #eeeae4; border-radius: 5px 12px 5px 5px; }
+.shipping-zone-row.inactive { opacity: .62; background: #faf9f7; }
+.shipping-zone-info { min-width: 0; display: grid; gap: 4px; font-size: 11px; }
+.shipping-zone-info small { color: #888176; font-size: 9px; }
+.shipping-zone-actions { display: flex; gap: 5px; }
+.shipping-zone-actions button { display: grid; place-items: center; border: 1px solid #e3ddd3; background: #fff; color: #806a4e; border-radius: 5px; padding: 7px; cursor: pointer; }
+.checkout-form select { width: 100%; min-width: 0; border: 1px solid #ded8ce; border-radius: 5px; background: #fff; padding: 11px 12px; color: #292820; font: inherit; font-size: 12px; }
+.checkout-form select:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 900px) { .shipping-manager-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .shipping-zone-row { grid-template-columns: minmax(0, 1fr) auto; } .shipping-zone-row > .admin-status { grid-column: 1; justify-self: start; } .shipping-zone-actions { grid-column: 2; grid-row: 1 / span 2; } }
