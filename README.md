@@ -43,7 +43,9 @@ php artisan matrahak:make-admin admin@example.com --name="Store Admin"
 php artisan serve
 ```
 
-The admin account command prompts for a password and requires at least 12 characters. Do not commit admin credentials. The admin panel is available at `/admin` after the frontend and Laravel web routes are deployed.\n\nThe frontend expects the API at `/api/v1` by default. Set `VITE_API_BASE_URL` in the frontend environment when using a separate API host.
+The admin account command prompts for a password and requires at least 12 characters. Do not commit admin credentials. The admin panel is available at `/admin` after the frontend and Laravel web routes are deployed.
+
+The frontend expects the API at `/api/v1` by default. Set `VITE_API_BASE_URL` in the frontend environment when using a separate API host.
 
 ## Deployment
 
