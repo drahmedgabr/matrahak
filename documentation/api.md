@@ -96,6 +96,15 @@ Customer account endpoints use the same-origin Laravel web session and CSRF prot
 
 Password reset email delivery requires production SMTP configuration. Set `FRONTEND_URL` to the public HTTPS storefront URL and configure `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME`, `MAIL_FROM_ADDRESS`, and `MAIL_FROM_NAME`. The example environment uses the log mailer for local development only; it does not deliver email.
 
+## Customer wishlist
+
+Wishlist endpoints require an authenticated, active customer session and CSRF protection for write requests:
+
+- `GET /account-api/wishlist` returns the signed-in customer's saved, currently published non-demo products.
+- `POST /account-api/wishlist/{product-slug}` saves a published non-demo product. Repeating the request is safe and does not create duplicates.
+- `DELETE /account-api/wishlist/{product-slug}` removes the product from that customer's list.
+- Wishlist records are stored per customer and remain available across devices. Guest users and administrator accounts cannot access these endpoints; guest checkout remains unchanged.
+
 ## Admin API
 
 Admin routes use the same-origin Laravel web session and CSRF protection under `/admin-api`:
