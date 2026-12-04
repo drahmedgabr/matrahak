@@ -13,7 +13,9 @@ class AdminDashboardController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $canManageOrders = in_array($request->user()->role, ['super_admin', 'order_manager', 'customer_support'], true);\n\n        $latestOrders = $canManageOrders ? Order::query()
+        $canManageOrders = in_array($request->user()->role, ['super_admin', 'order_manager', 'customer_support'], true);
+
+        $latestOrders = $canManageOrders ? Order::query()
             ->withCount('items')
             ->latest()
             ->limit(10)
