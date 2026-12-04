@@ -245,4 +245,19 @@ class AdminAccessTest extends TestCase
         $this->assertDatabaseCount('inventory_movements', 2);
     }
 
+    public function test_inactive_admin_cannot_access_admin_api(): void
+    {
+        $admin = User::query()->create([
+            'name' => 'Inactive Admin',
+            'email' => 'inactive-admin@example.test',
+            'password' => 'a-strong-test-password',
+            'role' => 'super_admin',
+            'is_active' => false,
+        ]);
+
+        $this->actingAs($admin)
+            ->getJson('/admin-api/dashboard')
+            ->assertForbidden();
+    }
+
 }
