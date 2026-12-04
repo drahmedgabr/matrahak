@@ -33,7 +33,8 @@ const formatPrice = (value: number) =>
 export function ProductPage() {
   const { slug = '' } = useParams()
   const [selectedImage, setSelectedImage] = useState(0)
-  const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string>>({})\n  const { addItem } = useCart()
+  const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string>>({})
+  const { addItem } = useCart()
 
   const productQuery = useQuery({
     queryKey: ['catalog', 'product', slug],
@@ -144,7 +145,22 @@ export function ProductPage() {
           )}
 
           {product.description && <div className="product-description"><h2>تفاصيل المنتج</h2><p>{product.description}</p></div>}
-          <p className="coming-soon-note">إتمام الطلب وإضافة المنتجات للسلة هيتاحوا في المرحلة القادمة.</p>
+          <button
+            className="primary-button add-to-cart-button"
+            type="button"
+            disabled={!activeVariant || !activeVariant.in_stock}
+            onClick={() => activeVariant && addItem({
+              variantId: activeVariant.id,
+              productSlug: product.slug,
+              productName: product.name,
+              imageUrl: images[0]?.url ?? null,
+              attributes: activeVariant.attributes,
+              unitPricePiastres: activeVariant.sale_price_piastres ?? activeVariant.price_piastres,
+              inStock: activeVariant.in_stock,
+              isDemo: product.is_demo,
+            })}
+          >إضافة للسلة</button>
+          {product.is_demo && <p className="coming-soon-note">ده منتج تجريبي للعرض فقط، مش متاح لطلب حقيقي.</p>}
           <Link className="text-link" to="/shop"><ArrowRight size={16} /> رجوع للتسوق</Link>
         </section>
       </div>
