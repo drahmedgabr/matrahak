@@ -96,6 +96,14 @@ class OrderController extends Controller
                 'payment_method' => 'cash_on_delivery',
             ]);
 
+            OrderStatusHistory::query()->create([
+                'order_id' => $order->id,
+                'from_status' => null,
+                'to_status' => 'pending_confirmation',
+                'changed_by' => null,
+                'note' => 'Order submitted by guest',
+            ]);
+
             foreach ($preparedItems as $item) {
                 /** @var ProductVariant $variant */
                 $variant = $item['variant'];
