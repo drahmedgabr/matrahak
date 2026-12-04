@@ -16,6 +16,10 @@ class EnsureAdmin
             return response()->json(['message' => 'غير مصرح بالوصول إلى لوحة الإدارة.'], 403);
         }
 
+        if ($ability === 'storefront' && $user->role !== 'super_admin') {
+            return response()->json(['message' => 'إعدادات المتجر متاحة للمدير العام فقط.'], 403);
+        }
+
         if ($ability === 'orders' && ! in_array($user->role, ['super_admin', 'order_manager', 'customer_support'], true)) {
             return response()->json(['message' => 'مش مسموح لحسابك بإدارة الطلبات.'], 403);
         }
