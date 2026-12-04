@@ -35,7 +35,7 @@ class CatalogFilteringTest extends TestCase
         $this->getJson('/api/v1/products?brand=matrahak-test')
             ->assertOk()->assertJsonPath('total', 2);
         $priceResponse = $this->getJson('/api/v1/products?min_price=20000&max_price=30000');
-        $priceResponse->dump()->assertOk()->assertJsonPath('data.0.slug', $matching->slug)->assertJsonPath('total', 1);
+        $priceResponse->assertOk()->assertJsonPath('data.0.slug', $matching->slug)->assertJsonPath('total', 1);
         $this->getJson('/api/v1/products?attributes%5Bsize%5D=2-3%20%D8%B3%D9%86%D9%88%D8%A7%D8%AA')
             ->assertOk()->assertJsonPath('data.0.slug', $matching->slug)->assertJsonPath('total', 1);
     }
