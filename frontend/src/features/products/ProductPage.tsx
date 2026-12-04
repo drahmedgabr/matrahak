@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowRight, Check, ImageOff } from 'lucide-react'
@@ -35,6 +35,11 @@ export function ProductPage() {
   const [selectedImage, setSelectedImage] = useState(0)
   const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string>>({})
   const { addItem } = useCart()
+
+  useEffect(() => {
+    setSelectedImage(0)
+    setSelectedAttributes({})
+  }, [slug])
 
   const productQuery = useQuery({
     queryKey: ['catalog', 'product', slug],
