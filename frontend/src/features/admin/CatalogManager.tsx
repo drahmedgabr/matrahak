@@ -70,7 +70,8 @@ export function CatalogManager({ request }: { request: AdminRequest }) {
 
   async function createProduct(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const form = new FormData(event.currentTarget)
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
     const priceInPiastres = (value: string) => Math.round(Number(value) * 100)
     setSaving(true)
     setError('')
@@ -94,7 +95,7 @@ export function CatalogManager({ request }: { request: AdminRequest }) {
           })),
         }),
       })
-      event.currentTarget.reset()
+      formElement.reset()
       setVariants([emptyVariant()])
       await refresh()
     } catch (reason) {
