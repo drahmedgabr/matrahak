@@ -41,7 +41,7 @@ class AdminOrderFilteringTest extends TestCase
     {
         $timestamp = Carbon::parse($createdAt);
 
-        return Order::query()->create([
+        $order = Order::query()->create([
             'order_number' => $number,
             'customer_name' => 'Test Customer',
             'phone' => '01000000000',
@@ -52,8 +52,10 @@ class AdminOrderFilteringTest extends TestCase
             'total_piastres' => 12000,
             'status' => 'pending_confirmation',
             'payment_method' => 'cash_on_delivery',
-            'created_at' => $timestamp,
-            'updated_at' => $timestamp,
         ]);
+
+        $order->forceFill(['created_at' => $timestamp])->saveQuietly();
+
+        return $order;
     }
 }
