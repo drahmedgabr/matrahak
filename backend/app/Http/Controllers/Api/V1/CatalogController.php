@@ -80,7 +80,7 @@ class CatalogController extends Controller
             ->when(! config('catalog.show_demo_products'), fn ($query) => $query->where('is_demo', false))
             ->with([
                 'category:id,name,slug',
-                'brand:id,name,slug,logo_path',
+                'brand' => fn ($query) => $query->where('is_active', true),
                 'images',
                 'variants' => fn ($query) => $query->where('is_active', true)->orderBy('price_piastres'),
                 'variants.attributeValues.attribute:id,name,slug',
