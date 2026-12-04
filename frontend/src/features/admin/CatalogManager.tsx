@@ -3,11 +3,12 @@ import { Plus, RefreshCw, Trash2, Package } from 'lucide-react'
 
 type AdminRequest = <T>(path: string, init?: RequestInit) => Promise<T>
 type Category = { id: number; name: string; slug: string; image_path: string | null; is_active: boolean; products_count: number }
+type Brand = { id: number; name: string; slug: string; is_active: boolean }
 type AttributeValue = { id: number; value: string; value_code: string | null }
 type Attribute = { id: number; name: string; values: AttributeValue[] }
 type VariantDraft = { sku: string; price: string; stock: string; attributeIds: number[] }
 type ProductVariant = { id: number; sku: string; price_piastres: number; sale_price_piastres: number | null; stock_quantity: number; is_active: boolean; attributes: { attribute: string | null; value: string }[] }
-type Product = { id: number; name: string; slug: string; status: string; is_featured: boolean; is_demo: boolean; category: { id: number; name: string } | null; image_url: string | null; variants: ProductVariant[] }
+type Product = { id: number; name: string; slug: string; status: string; is_featured: boolean; is_demo: boolean; category: { id: number; name: string } | null; brand: { id: number; name: string } | null; image_url: string | null; variants: ProductVariant[] }
 type Page<T> = { data: T[] }
 
 const money = (value: number) => new Intl.NumberFormat('ar-EG', { style: 'currency', currency: 'EGP' }).format(value / 100)
@@ -16,6 +17,7 @@ const emptyVariant = (): VariantDraft => ({ sku: '', price: '', stock: '0', attr
 
 export function CatalogManager({ request }: { request: AdminRequest }) {
   const [categories, setCategories] = useState<Category[]>([])
+  const [brands, setBrands] = useState<Brand[]>([])
   const [attributes, setAttributes] = useState<Attribute[]>([])
   const [products, setProducts] = useState<Product[]>([])
   const [loading, setLoading] = useState(true)
@@ -27,12 +29,14 @@ export function CatalogManager({ request }: { request: AdminRequest }) {
     setLoading(true)
     setError('')
     try {
-      const [categoryResult, attributeResult, productResult] = await Promise.all([
+      const [categoryResult, brandResult, attributeResult, productResult] = await Promise.all([
         request<Page<Category>>('categories'),
+        request<Page<Brand>>('brands'),
         request<Page<Attribute>>('attributes'),
         request<Page<Product>>('products?per_page=50'),
       ])
       setCategories(categoryResult.data)
+      setBrands(brandResult.data)
       setAttributes(attributeResult.data)
       setProducts(productResult.data)
     } catch (reason) {
@@ -80,6 +84,7 @@ export function CatalogManager({ request }: { request: AdminRequest }) {
         method: 'POST',
         body: JSON.stringify({
           category_id: Number(form.get('category_id')),
+          brand_id: String(form.get('brand_id') ?? '') ? Number(form.get('brand_id')) : null,
           name: String(form.get('name')).trim(),
           slug: String(form.get('slug')).trim(),
           short_description: String(form.get('short_description') ?? '').trim() || null,
@@ -193,6 +198,7 @@ export function CatalogManager({ request }: { request: AdminRequest }) {
               <label>اسم المنتج<input name="name" required maxLength={200} /></label>
               <label>الرابط المختصر (slug)<input name="slug" required pattern="[A-Za-z0-9_-]+" maxLength={220} /></label>
               <label>القسم<select name="category_id" required defaultValue=""><option value="" disabled>اختاري القسم</option>{categories.filter((category) => category.is_active).map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+              <label>البراند (اختياري)<select name="brand_id" defaultValue=""><option value="">بدون براند</option>{brands.filter((brand) => brand.is_active).map((brand) => <option key={brand.id} value={brand.id}>{brand.name}</option>)}</select></label>
               <label>وصف مختصر<input name="short_description" maxLength={500}/></label>
               <label>الوصف الكامل<textarea name="description" rows={2}/></label>
               <label>رابط الصورة الرئيسية<input name="image_url" type="url" placeholder="https://..." /></label>
@@ -222,7 +228,7 @@ export function CatalogManager({ request }: { request: AdminRequest }) {
             <div>
               <h3>المنتجات ({products.length})</h3>
               {products.map((product) => <article className="catalog-product-row" key={product.id}>
-                <div className="catalog-product-main">{product.image_url ? <img src={product.image_url} alt="" /> : <span className="catalog-product-placeholder"><Package size={20}/></span>}<div><strong>{product.name}</strong><small>{product.category?.name ?? 'بدون قسم'} · {product.slug}{product.is_demo ? ' · تجريبي' : ''}</small></div></div>
+                <div className="catalog-product-main">{product.image_url ? <img src={product.image_url} alt="" /> : <span className="catalog-product-placeholder"><Package size={20}/></span>}<div><strong>{product.name}</strong><small>{product.category?.name ?? 'بدون قسم'}{product.brand ? ' · ' + product.brand.name : ''} · {product.slug}{product.is_demo ? ' · تجريبي' : ''}</small></div></div>
                 <div className="catalog-product-actions"><span className={product.status === 'published' ? 'admin-status status-delivered' : 'admin-status'}>{product.status === 'published' ? 'منشور' : 'مسودة'}</span><button onClick={() => void toggleProduct(product)}>{product.status === 'published' ? 'إخفاء' : 'نشر'}</button><label className="catalog-upload-button">رفع صور<input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={saving} onChange={(event) => { const files = event.currentTarget.files; if (files?.length) void uploadImages(product.id, Array.from(files)); event.currentTarget.value = '' }}/></label><button className="catalog-delete" onClick={() => void deleteProduct(product.id)}><Trash2 size={13}/></button></div>
                 <div className="catalog-variant-list">{product.variants.map((variant) => <div key={variant.id}><span><b>{variant.sku}</b> · {money(variant.sale_price_piastres ?? variant.price_piastres)} · المخزون: {variant.stock_quantity}<small>{variant.attributes.map((attribute) => attribute.value).join(' / ')}</small></span><span className="catalog-stock-actions"><button disabled={variant.stock_quantity <= 0} onClick={() => void adjustStock(variant, -1)}>−</button><button onClick={() => void adjustStock(variant, 1)}>+</button></span></div>)}</div>
               </article>)}
