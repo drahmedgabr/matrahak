@@ -157,7 +157,7 @@ class CatalogController extends Controller
             'is_demo' => $product->is_demo,
             'category' => $product->category,
             'brand' => $product->brand,
-            'image_url' => $primaryImage?->path,
+            'image_url' => $primaryImage?->url,
             'price_from_piastres' => $prices->isNotEmpty() ? $prices->min() : null,
             'price_to_piastres' => $prices->isNotEmpty() ? $prices->max() : null,
             'variants' => $variants->map(fn ($variant): array => [
@@ -175,7 +175,7 @@ class CatalogController extends Controller
 
         if ($includeGallery) {
             $data['images'] = $product->images->map(fn ($image): array => [
-                'url' => $image->path,
+                'url' => $image->url,
                 'alt' => $image->alt_text,
                 'is_primary' => $image->is_primary,
             ]);
