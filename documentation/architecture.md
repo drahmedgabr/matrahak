@@ -179,10 +179,10 @@ Any failure rolls back the entire transaction. Checkout idempotency is enforced 
 
 - Customer authentication uses Laravel-supported session/token mechanisms selected according to the final same-domain/subdomain deployment.
 - Admin access is separate at the authorization layer, not merely hidden in the frontend.
-- Apply policies to every customer-owned resource to prevent IDOR.
+- Apply policies to every customer-owned resource to prevent IDOR. Customer order detail checks ownership and returns 404 for another customer's order; wishlist queries are scoped to the authenticated user. Public tracking requires order number plus phone and is rate-limited.
 - Implement roles suggested by the requirements: Super Admin, Product Manager, Order Manager, Customer Support.
 - Enforce permissions on every sensitive backend operation; UI visibility is convenience, not security.
-- Rate-limit login, password reset, coupon validation, and public order tracking.
+- Rate-limit registration/login, password reset, coupon validation, order creation, and public order tracking. Feature tests verify the configured limits for customer login, password reset, and public order tracking.
 - Hash passwords using Laravel's configured secure hasher. Never log passwords, tokens, or full payment/customer secrets.
 
 ## 9. cPanel deployment model
