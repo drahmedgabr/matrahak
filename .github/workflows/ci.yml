@@ -61,13 +61,13 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Install pinned Playwright test runner
         working-directory: frontend
-        run: npm install --no-save --package-lock=false --no-audit --no-fund @playwright/test@1.57.0
+        run: npm exec --yes --package=@playwright/test@1.57.0 -- playwright --version
       - name: Install Chromium
         working-directory: frontend
-        run: npx playwright install --with-deps chromium
+        run: npm exec --yes --package=@playwright/test@1.57.0 -- playwright install --with-deps chromium
       - name: Run desktop and mobile browser journeys
         working-directory: frontend
-        run: npm run test:e2e
+        run: npm exec --yes --package=@playwright/test@1.57.0 -- playwright test
 
 
   backend-mysql:
