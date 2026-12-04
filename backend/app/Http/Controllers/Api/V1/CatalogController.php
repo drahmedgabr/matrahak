@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Attribute as ProductAttribute;
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class CatalogController extends Controller
 {
@@ -33,6 +36,27 @@ class CatalogController extends Controller
         return response()->json(['data' => $categories]);
     }
 
+    public function filters(): JsonResponse
+    {
+        $visibleProducts = fn ($query) => $query
+            ->where('status', 'published')
+            ->when(! config('catalog.show_demo_products'), fn ($nested) => $nested->where('is_demo', false));
+
+        $brands = Brand::query()->where('is_active', true)->whereHas('products', $visibleProducts)
+            ->orderBy('name')->get(['id', 'name', 'slug']);
+
+        $attributes = ProductAttribute::query()->where('is_filterable', true)
+            ->whereHas('values.variants', fn ($query) => $query->where('is_active', true)->whereHas('product', $visibleProducts))
+            ->with(['values' => fn ($query) => $query->whereHas('variants', fn ($variant) => $variant->where('is_active', true)
+                ->whereHas('product', $visibleProducts))->orderBy('sort_order')->orderBy('value')])
+            ->orderBy('sort_order')->get()
+            ->map(fn (ProductAttribute $attribute): array => [
+                'name' => $attribute->name, 'slug' => $attribute->slug, 'display_type' => $attribute->display_type,
+                'values' => $attribute->values->map(fn ($value): array => ['value' => $value->value, 'value_code' => $value->value_code]),
+            ]);
+
+        return response()->json(['data' => ['brands' => $brands, 'attributes' => $attributes]]);
+    }
     public function products(Request $request): JsonResponse
     {
         $validated = $request->validate([
