@@ -110,13 +110,6 @@ class AdminOrderController extends Controller
             if ($next === $lockedOrder->status) return;
 
             if ($next === 'cancelled') {
-                if ($lockedOrder->coupon_id) {
-                    $coupon = Coupon::query()->whereKey($lockedOrder->coupon_id)->lockForUpdate()->first();
-                    if ($coupon && $coupon->usage_count > 0) {
-                        $coupon->decrement('usage_count');
-                    }
-                }
-
                 foreach ($lockedOrder->items()->whereNotNull('product_variant_id')->get() as $item) {
                     $variant = ProductVariant::query()->whereKey($item->product_variant_id)->lockForUpdate()->first();
                     if (! $variant) continue;
@@ -130,6 +123,13 @@ class AdminOrderController extends Controller
                         'reference_id' => $lockedOrder->id,
                         'note' => 'Stock released for cancelled '.$lockedOrder->order_number,
                     ]);
+                }
+
+                if ($lockedOrder->coupon_id) {
+                    $coupon = Coupon::query()->whereKey($lockedOrder->coupon_id)->lockForUpdate()->first();
+                    if ($coupon && $coupon->usage_count > 0) {
+                        $coupon->decrement('usage_count');
+                    }
                 }
             }
 
