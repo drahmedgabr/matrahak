@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Models\Coupon;
 use App\Models\InventoryMovement;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
@@ -27,6 +28,7 @@ class OrderController extends Controller
             'customer.address_details' => ['nullable', 'string', 'max:500'],
             'customer.notes' => ['nullable', 'string', 'max:2000'],
             'shipping_zone_id' => ['required', 'integer', Rule::exists('shipping_zones', 'id')->where('is_active', true)],
+            'coupon_code' => ['nullable', 'string', 'max:40'],
             'items' => ['required', 'array', 'min:1', 'max:20'],
             'items.*.variant_id' => ['required', 'integer', 'distinct', 'exists:product_variants,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:10'],
@@ -86,6 +88,22 @@ class OrderController extends Controller
                 throw ValidationException::withMessages(['shipping_zone_id' => ['منطقة التوصيل المختارة مش متاحة حاليًا. اختاري منطقة تانية.']]);
             }
             $shippingFee = $shippingZone->feeFor($subtotal);
+            $coupon = null;
+            $discount = 0;
+            if (! empty($validated['coupon_code'])) {
+                $coupon = Coupon::query()->where('code', strtoupper(trim($validated['coupon_code'])))->lockForUpdate()->first();
+                if (! $coupon || ! $coupon->isAvailable()) {
+                    throw ValidationException::withMessages(['coupon_code' => ['كود الخصم غير صحيح أو انتهت صلاحيته.']]);
+                }
+                if ($subtotal < $coupon->minimum_subtotal_piastres) {
+                    throw ValidationException::withMessages(['coupon_code' => ['قيمة المنتجات أقل من الحد الأدنى لاستخدام الكوبون.']]);
+                }
+                $discount = $coupon->discountFor($subtotal);
+                if ($discount < 1) {
+                    throw ValidationException::withMessages(['coupon_code' => ['الكوبون مش قابل للتطبيق على الطلب ده.']]);
+                }
+                $coupon->increment('usage_count');
+            }
             $customer = $validated['customer'];
             $order = Order::query()->create([
                 'order_number' => 'MH-'.Str::upper(Str::random(10)),
@@ -96,12 +114,15 @@ class OrderController extends Controller
                 'shipping_zone_id' => $shippingZone->id,
                 'shipping_governorate' => $shippingZone->governorate,
                 'shipping_area' => $shippingZone->area,
+                'coupon_id' => $coupon?->id,
+                'coupon_code' => $coupon?->code,
+                'discount_piastres' => $discount,
                 'address' => $customer['address'],
                 'address_details' => $customer['address_details'] ?? null,
                 'customer_notes' => $customer['notes'] ?? null,
                 'subtotal_piastres' => $subtotal,
                 'shipping_piastres' => $shippingFee,
-                'total_piastres' => $subtotal + $shippingFee,
+                'total_piastres' => $subtotal - $discount + $shippingFee,
                 'status' => 'pending_confirmation',
                 'payment_method' => 'cash_on_delivery',
             ]);
@@ -149,6 +170,8 @@ class OrderController extends Controller
                 'shipping_piastres' => $order->shipping_piastres,
                 'shipping_governorate' => $order->shipping_governorate,
                 'shipping_area' => $order->shipping_area,
+                'coupon_code' => $order->coupon_code,
+                'discount_piastres' => $order->discount_piastres,
                 'total_piastres' => $order->total_piastres,
                 'message' => 'تم استلام طلبك، وفريقنا هيتواصل معاكي لتأكيد التوفر ومصاريف التوصيل.',
             ],
