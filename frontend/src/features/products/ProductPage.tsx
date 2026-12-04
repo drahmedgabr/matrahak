@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { ArrowRight, Check, ImageOff } from 'lucide-react'
 import { apiRequest } from '../../lib/api'
 import { useCart } from '../cart/CartContext'
+import { WishlistButton } from '../wishlist/WishlistButton'
 
 type Attribute = { attribute: string | null; value: string; value_code: string | null }
 type Variant = {
@@ -121,6 +122,7 @@ export function ProductPage() {
           <h1>{product.name}</h1>
           {product.short_description && <p className="product-lead">{product.short_description}</p>}
           <div className="detail-price">{activePrice !== null ? formatPrice(activePrice) : 'السعر قريبًا'}</div>
+          {!product.is_demo && <WishlistButton slug={product.slug} />}
 
           {Array.from(attributeOptions.entries()).map(([name, values]) => (
             <fieldset className="variant-fieldset" key={name}>
