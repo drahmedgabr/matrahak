@@ -26,7 +26,7 @@ type OrderDetails = AdminOrder & {
   address_details: string | null
   customer_notes: string | null
   shipping_piastres: number
-  items: { product_name: string; variant_sku: string; variant_attributes: { attribute: string; value: string }[]; quantity: number; unit_price_piastres: number; line_total_piastres: number }[]
+  items: { product_name: string; variant_sku: string; variant_attributes: { attribute: string; value: string }[] | null; quantity: number; unit_price_piastres: number; line_total_piastres: number }[]
   status_history: { from_status: string | null; to_status: string; note: string | null; changed_by: string | null; created_at: string }[]
 }
 type ApiPage<T> = { data: T[]; current_page: number; last_page: number }
@@ -219,7 +219,7 @@ export function AdminPage() {
         <section className="admin-panel admin-order-details">
           <div className="admin-section-heading"><div><h2>تفاصيل {selected.order_number}</h2><p>{selected.customer_name} — {selected.phone}</p></div><button className="admin-close" onClick={() => setSelected(null)}>إغلاق</button></div>
           <div className="admin-customer-data"><span>العنوان: {selected.city}، {selected.address} {selected.address_details ?? ''}</span>{selected.email && <span>البريد: {selected.email}</span>}{selected.customer_notes && <span>ملاحظات العميل: {selected.customer_notes}</span>}</div>
-          <div className="admin-order-items">{selected.items.map((item, index) => <div key={index}><span>{item.product_name} × {item.quantity}<small>{item.variant_attributes.map((attribute) => attribute.value).join(' / ')}</small></span><strong>{money(item.line_total_piastres)}</strong></div>)}</div>
+          <div className="admin-order-items">{selected.items.map((item, index) => <div key={index}><span>{item.product_name} × {item.quantity}<small>{(item.variant_attributes ?? []).map((attribute) => attribute.value).join(' / ')}</small></span><strong>{money(item.line_total_piastres)}</strong></div>)}</div>
           <div className="admin-status-editor">
             <label>تحديث الحالة<select value={newStatus} onChange={(event) => setNewStatus(event.target.value)}>{STATUSES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
             <label>ملاحظة داخلية (اختياري)<input value={statusNote} onChange={(event) => setStatusNote(event.target.value)} maxLength={2000}/></label>
