@@ -11,7 +11,7 @@ Arabic-first e-commerce platform for children's clothing and related products in
 ## Current status
 
 - [x] Phase 1 — Analysis and Architecture
-- [~] Phase 2 — Foundation (scaffold committed; dependency installation and runtime verification pending)
+- [~] Phase 2 — Foundation (Laravel 13 / PHP 8.3–8.5 baseline, frontend/backend scaffolds, and initial catalog migrations committed; dependency installation and runtime verification pending)
 - [ ] Phase 3 — Storefront
 - [ ] Phase 4 — Cart and Checkout
 - [ ] Phase 5 — Admin Dashboard
@@ -38,6 +38,7 @@ cd backend
 cp .env.example .env
 composer install
 php artisan key:generate
+php artisan migrate
 php artisan serve
 ```
 
@@ -45,4 +46,4 @@ The frontend expects the API at `/api/v1` by default. Set `VITE_API_BASE_URL` in
 
 ## Deployment
 
-The production frontend is a static build (`frontend/dist`). Laravel runs through PHP-FPM/Apache on the hosting account; no persistent Node process or Docker container is required. Keep application source and secrets outside the public web root. Follow [the cPanel deployment guide](documentation/deployment-cpanel.md) (to be completed and verified against the actual hosting plan).
+The production frontend is a static build (`frontend/dist`). Laravel runs through the hosting account's supported PHP web handler; no persistent Node process or Docker container is required. Keep application source and secrets outside the public web root. Follow [the cPanel deployment guide](documentation/deployment-cpanel.md) and verify its instructions against the actual hosting plan.
