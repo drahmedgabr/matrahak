@@ -1,10 +1,10 @@
 <?php
 
-namespace App\\Http\\Middleware;
+namespace App\Http\Middleware;
 
 use Closure;
-use Illuminate\\Http\\Request;
-use Symfony\\Component\\HttpFoundation\\Response;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class EnsureAdmin
 {
@@ -16,6 +16,10 @@ class EnsureAdmin
             return response()->json(['message' => 'غير مصرح بالوصول إلى لوحة الإدارة.'], 403);
         }
 
-        if ($ability === 'orders' && ! in_array($user->role, ['super_admin', 'order_manager', 'customer_support'], true)) {\n            return response()->json(['message' => 'مش مسموح لحسابك بإدارة الطلبات.'], 403);\n        }\n\n        return $next($request);
+        if ($ability === 'orders' && ! in_array($user->role, ['super_admin', 'order_manager', 'customer_support'], true)) {
+            return response()->json(['message' => 'مش مسموح لحسابك بإدارة الطلبات.'], 403);
+        }
+
+        return $next($request);
     }
 }
