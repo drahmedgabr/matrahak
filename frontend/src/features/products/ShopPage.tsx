@@ -175,7 +175,7 @@ export function ShopPage() {
                 <strong>{product.price_from_piastres !== null ? price(product.price_from_piastres) : 'السعر قريبًا'}</strong>
               </div>
             </Link>
-            <WishlistButton slug={product.slug} />
+            {!product.is_demo && <WishlistButton slug={product.slug} />}
           </div>
           ))}
         </div>
