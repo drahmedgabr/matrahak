@@ -88,6 +88,7 @@ class OrderStatusWorkflowTest extends TestCase
             'customer_name' => 'Test Customer',
             'phone' => '01000000000',
             'city' => 'الغربية',
+            'address' => 'Test street',
             'subtotal_piastres' => 10000,
             'shipping_piastres' => 2000,
             'total_piastres' => 12000,
