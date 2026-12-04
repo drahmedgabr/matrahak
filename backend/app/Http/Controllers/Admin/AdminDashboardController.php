@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class AdminDashboardController extends Controller
 {
@@ -26,7 +27,7 @@ class AdminDashboardController extends Controller
                 'status' => $order->status,
                 'created_at' => $order->created_at?->toIso8601String(),
                 'items_count' => $order->items_count,
-            ]);
+            ]) : collect();
 
         return response()->json(['data' => [
             'products_count' => Product::query()->count(),
