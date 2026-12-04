@@ -23,7 +23,7 @@ The backend suite now runs against both in-memory SQLite and MySQL 8.4/InnoDB in
 - Private product-image upload lifecycle using Laravel storage fakes, MIME/size validation, failure handling, legacy deletion traversal protection, and temporary URL expiry configuration.
 - Baseline HTTP security headers.
 - Sensitive account/admin API responses use `Cache-Control: no-store, private` with `Pragma: no-cache` and `Expires: 0`; regression tests ensure public API responses are not forced into that private policy.
-- Session cookies default to `Secure` when `APP_ENV=production` (unless explicitly overridden with `SESSION_SECURE_COOKIE).
+- Session cookies default to `Secure` when `APP_ENV=production` (unless explicitly overridden with `SESSION_SECURE_COOKIE`).
 - Simultaneous MySQL/InnoDB checkout race: two independent PHP processes compete for the last unit; exactly one order succeeds and inventory does not become negative.
 - Browser-level smoke journeys with mocked API responses; these verify UI flows and request payloads but do not replace live backend integration tests.
 
