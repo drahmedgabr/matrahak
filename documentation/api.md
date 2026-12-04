@@ -12,6 +12,7 @@ All catalog endpoints are public and return JSON. Prices are integer piastres (E
 | GET | `/categories` | Active categories with published product counts |
 | GET | `/products` | Paginated published product list |
 | GET | `/products/{slug}` | Product details, images, variants, and attributes |
+| GET | `/shipping-zones` | Active delivery zones and fees |
 
 ### Product list query parameters
 
@@ -53,7 +54,14 @@ Demo prices and stock are fictional. Do not use them for live checkout, real sto
 - Demo products are deliberately rejected by the order endpoint. The sample catalog is for display only.
 
 
-## Shipping administration\n\n- `GET /api/v1/shipping-zones` returns active zones only.\n- Admins with `super_admin` or `order_manager` roles can manage zones through `GET/POST /admin-api/shipping-zones` and `PATCH /admin-api/shipping-zones/{id}`.\n- Each zone stores governorate, area, delivery fee in piastres, optional free-shipping threshold, estimated delivery days, active status, and display order.\n- The order endpoint recalculates fees from database values; browser-submitted fees and totals are never trusted.\n\n## Admin API
+## Shipping administration
+
+- `GET /api/v1/shipping-zones` returns active zones only.
+- Admins with `super_admin` or `order_manager` roles can manage zones through `GET/POST /admin-api/shipping-zones` and `PATCH /admin-api/shipping-zones/{id}`.
+- Each zone stores governorate, area, delivery fee in piastres, optional free-shipping threshold, estimated delivery days, active status, and display order.
+- The order endpoint recalculates fees from database values; browser-submitted fees and totals are never trusted.
+
+## Admin API
 
 Admin routes use the same-origin Laravel web session and CSRF protection under `/admin-api`:
 
