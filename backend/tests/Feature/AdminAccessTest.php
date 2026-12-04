@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\ShippingZone;
@@ -84,6 +85,39 @@ class AdminAccessTest extends TestCase
             'reason' => 'initial_stock',
             'quantity_change' => 3,
         ]);
+    }
+
+    public function test_product_manager_can_create_and_manage_brands(): void
+    {
+        $admin = User::query()->create([
+            'name' => 'Product Manager',
+            'email' => 'brand-manager@example.test',
+            'password' => 'a-strong-test-password',
+            'role' => 'product_manager',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->postJson('/admin-api/brands', ['name' => 'Little Star', 'slug' => 'little-star'])
+            ->assertCreated()
+            ->assertJsonPath('data.name', 'Little Star');
+
+        $brand = Brand::query()->where('slug', 'little-star')->firstOrFail();
+        $this->patchJson('/admin-api/brands/'.$brand->id, ['is_active' => false])
+            ->assertOk()->assertJsonPath('data.is_active', false);
+    }
+
+    public function test_order_manager_cannot_manage_brands(): void
+    {
+        $admin = User::query()->create([
+            'name' => 'Order Manager',
+            'email' => 'brand-order@example.test',
+            'password' => 'a-strong-test-password',
+            'role' => 'order_manager',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)->getJson('/admin-api/brands')->assertForbidden();
     }
 
     public function test_product_manager_can_create_coupon(): void
