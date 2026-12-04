@@ -27,7 +27,7 @@ Before the first production release, complete and record each item below:
 - [ ] Confirm same-origin routing sends `/api/v1/*` and `/admin-api/*` to Laravel's `backend/public/index.php`, while all other storefront paths fall back to the frontend `index.html`. Do not deploy until route precedence and rewrites have been tested.
 - [ ] Confirm HTTPS, secure session cookies, upload limits, writable Laravel runtime directories, and the uploads protection rules under the actual LiteSpeed/Apache configuration.
 - [ ] Configure a working SMTP mailbox, sender address, and public HTTPS `FRONTEND_URL`; send and receive a real password-reset email before enabling customer account recovery. The example `MAIL_MAILER=log` is development-only.
-- [ ] Generate and commit `frontend/package-lock.json` and `backend/composer.lock` before the release so production dependencies are reproducible. Neither lockfile is currently tracked in the repository.
+- [x] Commit `frontend/package-lock.json` and `backend/composer.lock`; CI verifies installs from these lockfiles. Keep them in sync with dependency manifest changes.
 - [ ] Back up the production database before migrations; run migrations intentionally, create the first admin interactively, then verify public health, catalog, checkout, tracking, login, image upload, and role restrictions.
 
 ### Application-level launch decisions still open
@@ -43,7 +43,7 @@ Build in a Node-capable local or CI environment:
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run build
 ```
 
