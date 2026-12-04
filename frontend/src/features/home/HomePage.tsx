@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { ArrowLeft, Sparkles } from 'lucide-react'
 import { apiRequest } from '../../lib/api'
 
@@ -82,7 +83,7 @@ export function HomePage() {
       <section className="section categories-section" id="categories">
         <div className="section-heading">
           <div><span className="eyebrow">اختاري اللي بتحبيه</span><h2>تسوقي حسب القسم</h2></div>
-          <a href="#new-arrivals">وصل حديثًا <ArrowLeft size={16} /></a>
+          <Link to="/shop">كل المنتجات <ArrowLeft size={16} /></Link>
         </div>
 
         {categoriesQuery.isPending && <p className="catalog-message">بنحمّل الأقسام...</p>}
@@ -92,7 +93,7 @@ export function HomePage() {
             {categories.map((category) => {
               const style = categoryStyle[category.slug] ?? { symbol: '🧺', tone: 'sand', subtitle: 'اكتشفي المجموعة' }
               return (
-                <a className={`category-card ${style.tone}`} href="#new-arrivals" key={category.id}>
+                <Link className={`category-card ${style.tone}`} to={`/shop?category=${category.slug}`} key={category.id}>
                   <span className="category-symbol">{style.symbol}</span>
                   <span className="category-info"><strong>{category.name}</strong><small>{category.products_count} منتج · {style.subtitle}</small></span>
                   <span className="category-arrow"><ArrowLeft size={17} /></span>
@@ -118,7 +119,7 @@ export function HomePage() {
         {products.length > 0 && (
           <div className="product-grid">
             {products.map((product) => (
-              <article className="product-card" key={product.id}>
+              <Link className="product-card" to={`/products/${product.slug}`} key={product.id}>
                 <div className="product-image-wrap">
                   {product.image_url ? (
                     <img src={product.image_url} alt={product.name} loading="lazy" />
