@@ -124,28 +124,33 @@ export function CatalogManager({ request }: { request: AdminRequest }) {
   async function uploadImages(productId: number, files: File[], makePrimary = false) {
     setSaving(true)
     setError('')
+    let uploadError = ''
     try {
-      for (const file of files) {
+      for (const [index, file] of files.entries()) {
         const form = new FormData()
         form.append('image', file)
-        if (makePrimary && files.indexOf(file) === 0) form.append('is_primary', '1')
+        if (makePrimary && index === 0) form.append('is_primary', '1')
         await request(`products/${productId}/images`, { method: 'POST', body: form })
       }
-      await refresh()
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'تعذر رفع الصور.')
+      uploadError = reason instanceof Error ? reason.message : 'تعذر رفع الصور.'
     } finally {
       setSaving(false)
+      await refresh()
+      if (uploadError) setError(uploadError)
     }
   }
 
   async function deleteProductImage(productId: number, image: ProductImage) {
     if (!window.confirm('متأكدة إنك عايزة تحذفي الصورة دي؟')) return
+    setSaving(true)
     try {
       await request(`products/${productId}/images/${image.id}`, { method: 'DELETE' })
       await refresh()
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'تعذر حذف الصورة.')
+    } finally {
+      setSaving(false)
     }
   }
   async function deleteProduct(id: number) {
