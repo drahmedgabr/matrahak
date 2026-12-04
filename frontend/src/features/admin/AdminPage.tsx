@@ -3,6 +3,7 @@ import { LogOut, Package, ShoppingBag, Users, Wallet, RefreshCw, Search } from '
 import { CatalogManager } from './CatalogManager'
 import { ShippingManager } from './ShippingManager'
 import { CouponManager } from './CouponManager'
+import { BrandManager } from './BrandManager'
 
 type AdminUser = { id: number; name: string; email: string; role: string }
 type AdminOrder = {
@@ -203,6 +204,7 @@ export function AdminPage() {
         <button className="admin-logout" onClick={logout}><LogOut size={16} /> تسجيل الخروج</button>
       </header>
       {error && <div className="admin-error" role="alert">{error}</div>}
+      {canManageCatalog && <BrandManager request={request} />}
       {canManageCatalog && <CatalogManager request={request} />}
       {canManageCatalog && <CouponManager request={request} />}
       {canManageShipping && <ShippingManager request={request} />}
