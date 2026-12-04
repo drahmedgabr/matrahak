@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Account\CustomerAuthController;
+use App\Http\Controllers\Account\CustomerOrderController;
 use App\Http\Controllers\Account\WishlistController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminBrandController;
