@@ -595,3 +595,43 @@ button { font: inherit; }
 .wishlist-empty h2 { margin: 5px 0 0; color: #292820; font-size: 18px; }
 .wishlist-empty p { margin: 0 0 12px; color: #777168; font-size: 11px; }
 .wishlist-empty .primary-button { display: inline-flex; align-items: center; gap: 8px; }
+
+
+/* Customer order history */
+.account-profile { width: min(100%, 760px); }
+.account-orders { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--line); text-align: right; }
+.account-orders-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.account-orders-heading h2, .account-orders-heading h3 { margin: 0; font-size: 17px; }
+.account-orders-heading p { margin: 5px 0 0; color: var(--muted); font-size: 10px; }
+.account-orders-empty { display: grid; justify-items: center; gap: 9px; padding: 26px 18px; border: 1px dashed #ded8ce; border-radius: 8px; color: #806a4e; text-align: center; }
+.account-orders-empty strong { color: var(--ink); font-size: 12px; }
+.account-orders-empty span { max-width: 440px; color: var(--muted); font-size: 10px; line-height: 1.9; }
+.account-order-list { display: grid; gap: 9px; }
+.account-order { display: grid; grid-template-columns: 1.2fr 1fr auto auto; align-items: center; gap: 12px; padding: 13px; border: 1px solid var(--line); border-radius: 7px 15px 7px 7px; text-align: right; }
+.account-order > div { display: grid; gap: 5px; }
+.account-order small, .account-order-line small { color: var(--muted); font-size: 9px; }
+.account-order > strong { color: var(--brand-dark); font-size: 11px; white-space: nowrap; }
+.order-status { display: inline-flex; width: fit-content; padding: 5px 8px; border-radius: 999px; background: #f3eee5; color: #6d604d; font-size: 9px; }
+.order-status-delivered { background: #edf4ed; color: #486b4b; }
+.order-status-cancelled { background: #faece9; color: #99483e; }
+.account-order .account-secondary-button { white-space: nowrap; }
+.account-order-details, .account-claim-form { margin-top: 18px; padding: 17px; background: #faf9f7; border: 1px solid var(--line); border-radius: 7px 17px 7px 7px; text-align: right; }
+.account-order-details > p, .account-claim-form > p { color: var(--muted); font-size: 10px; line-height: 1.8; }
+.account-order-line { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 11px; }
+.account-order-line > div { display: grid; gap: 5px; }
+.account-order-line > strong { white-space: nowrap; }
+.account-order-totals { display: grid; grid-template-columns: 1fr auto; gap: 9px; padding: 14px 0; font-size: 10px; }
+.account-order-totals span { color: var(--muted); }
+.account-order-timeline { display: grid; gap: 10px; padding-right: 20px; font-size: 10px; }
+.account-order-timeline li { padding-right: 5px; }
+.account-order-timeline li small { display: block; margin-top: 4px; color: var(--muted); }
+.account-claim-form { display: grid; gap: 10px; }
+.account-claim-form h3 { margin: 0; font-size: 14px; }
+.account-claim-form label { display: grid; gap: 6px; color: #686257; font-size: 10px; }
+.account-claim-form input { width: 100%; border: 1px solid #ded8ce; border-radius: 5px; background: #fff; padding: 11px; font: inherit; font-size: 12px; }
+.account-claim-form .primary-button { justify-self: start; }
+@media (max-width: 620px) {
+  .account-order { grid-template-columns: 1fr 1fr; }
+  .account-order > strong { justify-self: start; }
+  .account-order .account-secondary-button { justify-self: end; }
+}
