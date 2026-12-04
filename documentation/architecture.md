@@ -126,7 +126,7 @@ Important constraints:
 - Unique indexes for product/category slugs, SKU, order number, and coupon code as appropriate.
 - Foreign keys and indexes for frequently filtered relations (status/date, phone/order number, product/category, variant/SKU).
 - Store order item snapshots so subsequent catalog edits do not alter historical receipts.
-- Track stock at variant level. Lock affected inventory rows in a database transaction during order placement/stock reservation to prevent overselling. The agreed policy is to reserve/decrement atomically when the order is submitted, including while it is Pending Confirmation. Do not expire pending orders or release their stock automatically; an authorized business owner/staff member decides when to cancel manually from the admin dashboard. Manual cancellation restores reserved stock exactly once.
+- Track stock at variant level. Lock affected inventory rows in a database transaction during order placement/stock reservation to prevent overselling. The agreed policy is to reserve/decrement atomically when the order is submitted, including while it is Pending Confirmation. Do not expire pending orders or release their stock automatically; authorized administration may cancel an order at any stage, including out for delivery or delivered. Cancellation before dispatch (pending, confirmed, preparing) restores reserved stock exactly once. After dispatch/delivery, require an admin note and do not automatically restock; staff must verify the physical return and adjust inventory manually.
 - Store monetary values consistently as integer piastres or fixed-precision database decimals and convert only for display.
 - Keep customer address/contact snapshots on the order to preserve the placed order details.
 
@@ -160,7 +160,7 @@ Statuses:
 5. Delivered — تم التوصيل
 6. Cancelled — ملغي
 
-Only authorized staff may perform permitted status transitions. Every transition creates an immutable history row with timestamp and actor. Pending Confirmation orders remain pending and keep their stock reservation until an authorized business owner/staff member manually cancels or advances the order; there is no automatic pending-order timeout or stock release. Manual cancellation restores reserved stock exactly once. Submitted orders are not counted as completed purchases; analytics should distinguish submitted, confirmed, and delivered orders.
+Only authorized staff may perform permitted status transitions. Every transition creates an immutable history row with timestamp and actor. Pending Confirmation orders remain pending and keep their stock reservation until authorized staff manually cancels or advances them; there is no automatic timeout. Administration may cancel at any stage, including after dispatch or delivery. Cancellation before dispatch restores reserved stock exactly once; late cancellation requires an audit note and does not automatically restock until the physical return is verified. Submitted orders are not counted as completed purchases; analytics should distinguish submitted, confirmed, and delivered orders.
 
 Checkout transaction outline:
 
@@ -242,7 +242,7 @@ The following are not specified sufficiently to hard-code safely:
 - Store logo, final brand colors, and the supplied Google Stitch files/assets (not present in this repository at initial inspection).
 - Store contact/WhatsApp number and customer support details.
 - Governorate/area shipping matrix and shipping fees.
-- Pending-order policy is confirmed: reserve stock at submission and keep it reserved until the business owner/authorized staff manually cancels the order; no automatic expiry or release.
+- Pending-order policy: reserve stock at submission with no automatic expiry. Authorized administration may cancel at any order stage; late cancellation (after dispatch/delivery) requires a note and a manual stock decision after physical return verification.
 - Return/exchange policy details and customer-facing legal content.
 - Admin bootstrap method and initial Super Admin account provisioning.
 
