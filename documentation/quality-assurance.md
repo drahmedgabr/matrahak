@@ -2,16 +2,16 @@
 
 ## Latest automated verification
 
-The GitHub Actions workflow for commit `abb5cb5065ed7edf260cc42cfd828a85f07aebcd` completed successfully:
+The GitHub Actions workflow for commit `ade803ce430349ac2060951cd5216d421ef27e08` completed successfully:
 
 - Backend PHP syntax checks: passed.
 - Laravel feature suite on SQLite: **71 tests passed, 317 assertions**.
 - The same Laravel feature suite on **MySQL 8.4 / InnoDB**: **71 tests passed, 317 assertions**.
 - Frontend TypeScript check and Vite production build: passed.
 - Playwright browser E2E: **4 tests passed** across desktop Chromium and mobile Chromium (customer checkout with coupon validation/order tracking and admin order confirmation).
-- CI run: https://github.com/drahmedgabr/matrahak/actions/runs/47310299692
+- CI run: https://github.com/drahmedgabr/matrahak/actions/runs/47335851973
 
-The backend suite now runs against both in-memory SQLite and MySQL 8.4/InnoDB in CI. This verifies the current feature suite against MySQL, but it does not yet prove race behavior under simultaneous real checkout traffic or establish compatibility with the exact MySQL version and configuration on the Namecheap hosting plan.
+The backend suite now runs against both in-memory SQLite and MySQL 8.4/InnoDB in CI. The MySQL-only concurrency test starts two independent PHP processes behind a shared barrier and submits separate checkout requests for the same final unit. It verifies exactly one request succeeds, one is rejected, one order is created, and stock ends at zero. This exercises simultaneous requests and InnoDB row locking in CI, but does not establish compatibility with the exact MySQL version and configuration on the Namecheap hosting plan.
 
 ## Automated coverage currently present
 
@@ -22,12 +22,12 @@ The backend suite now runs against both in-memory SQLite and MySQL 8.4/InnoDB in
 - Catalog filtering and sorting, wishlist authorization, public/private storefront settings, and endpoint rate limits.
 - Private product-image upload lifecycle using Laravel storage fakes, MIME/size validation, failure handling, legacy deletion traversal protection, and temporary URL expiry configuration.
 - Baseline HTTP security headers.
-- Browser-level smoke journeys with mocked API responses; these verify UI flows and request payloads but do not replace live backend integration tests.
+- Simultaneous MySQL/InnoDB checkout race: two independent PHP processes compete for the last unit; exactly one order succeeds and inventory does not become negative.\n- Browser-level smoke journeys with mocked API responses; these verify UI flows and request payloads but do not replace live backend integration tests.
 
 ## Release blockers / verification still required
 
 - [ ] Extend browser E2E coverage for customer registration/login, wishlist, coupon application, validation/error paths, and additional admin roles. Current Playwright coverage exercises guest checkout/order tracking and customer-support order confirmation on desktop and mobile using mocked APIs.
-- [ ] Verify the exact MySQL/InnoDB version and configuration used by hosting, then run staging migrations and checkout/inventory smoke tests there. Add a true concurrent-checkout/overselling test against MySQL; the current suite exercises locking-related flows sequentially, not simultaneous checkout races.
+- [ ] Verify the exact MySQL/InnoDB version and configuration used by hosting, then run staging migrations and checkout/inventory smoke tests there. CI now includes a simultaneous MySQL checkout race test, but staging behavior still needs verification.
 - [ ] Verify real Wasabi credentials, private bucket access, signed GET URL behavior, upload, replace, delete, failure handling, and expiry/refresh against a non-production bucket.
 - [ ] Verify production SMTP delivery for password reset.
 - [ ] Verify Namecheap CLI PHP, PHP extensions, Composer, MySQL, writable directories, symlink/rewrite behavior, HTTPS/proxy behavior, and document-root routing.
