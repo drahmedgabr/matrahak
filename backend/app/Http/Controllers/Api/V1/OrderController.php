@@ -78,7 +78,7 @@ class OrderController extends Controller
                 ];
             }
 
-            $customer = $validated['customer'];
+            OrderStatusHistory::query()->create([\n                'order_id' => null,\n                'from_status' => null,\n                'to_status' => 'pending_confirmation',\n                'changed_by' => null,\n                'note' => 'Order submitted by guest',\n            ]);\n\n            $customer = $validated['customer'];
             $order = Order::query()->create([
                 'order_number' => 'MH-'.Str::upper(Str::random(10)),
                 'customer_name' => $customer['name'],
