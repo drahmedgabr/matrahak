@@ -93,7 +93,7 @@ class CustomerAuthController extends Controller
     public function sendResetLink(Request $request): JsonResponse
     {
         $data = $request->validate(['email' => ['required', 'email', 'max:255']]);
-        $status = Password::broker()->sendResetLink([
+        Password::broker()->sendResetLink([
             'email' => Str::lower($data['email']),
             'role' => 'customer',
         ]);
@@ -101,7 +101,6 @@ class CustomerAuthController extends Controller
         // Do not reveal whether an email belongs to a registered customer.
         return response()->json([
             'message' => 'لو البريد مسجل كحساب عميل، هيوصلك رابط استعادة كلمة المرور.',
-            'sent' => $status === Password::RESET_LINK_SENT,
         ]);
     }
 
