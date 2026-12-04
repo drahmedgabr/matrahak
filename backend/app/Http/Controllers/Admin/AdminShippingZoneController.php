@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\ShippingZone;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 
 class AdminShippingZoneController extends Controller
 {
@@ -51,11 +50,11 @@ class AdminShippingZoneController extends Controller
         $exists = ShippingZone::query()
             ->where('governorate', $data['governorate'])
             ->where('area', $data['area'])
-            ->when($zone, fn ($query) => $query->whereKeyNot($zone->id))
+            ->when($zone, fn ($query) => $query->where('id', '!=', $zone->id))
             ->exists();
 
         if ($exists) {
-            throw \\Illuminate\\Validation\\ValidationException::withMessages([
+            throw \Illuminate\Validation\ValidationException::withMessages([
                 'area' => ['منطقة التوصيل دي موجودة بالفعل داخل المحافظة.'],
             ]);
         }
