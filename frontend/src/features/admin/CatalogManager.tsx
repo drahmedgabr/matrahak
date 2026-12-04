@@ -163,7 +163,7 @@ export function CatalogManager({ request }: { request: AdminRequest }) {
     try {
       await request(`variants/${variant.id}`, {
         method: 'PATCH',
-        body: JSON.stringify({ stock_quantity: Math.max(0, variant.stock_quantity + delta) }),
+        body: JSON.stringify({ stock_delta: delta }),
       })
       await refresh()
     } catch (reason) {
