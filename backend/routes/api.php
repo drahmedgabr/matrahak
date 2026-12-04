@@ -5,9 +5,11 @@ use App\Http\Controllers\Api\V1\CouponController;
 use App\Http\Controllers\Api\V1\OrderController;
 use App\Http\Controllers\Api\V1\OrderTrackingController;
 use App\Http\Controllers\Api\V1\ShippingZoneController;
+use App\Http\Controllers\Api\V1\StorefrontController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
+    Route::get('/storefront', [StorefrontController::class, 'show']);
     Route::get('/health', static fn () => response()->json([
         'status' => 'ok',
         'application' => 'MATRAHAK',
