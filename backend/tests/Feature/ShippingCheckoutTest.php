@@ -18,7 +18,8 @@ class ShippingCheckoutTest extends TestCase
     {
         [$variant, $zone] = $this->makeCheckoutFixtures(2000, 15000);
 
-        $response = $this->postJson('/api/v1/orders', $this->orderPayload($variant->id, $zone->id));
+        $response = $this->withHeader('Idempotency-Key', '5db7e4e1-3d7c-4b5e-9a0e-000000000001')
+            ->postJson('/api/v1/orders', $this->orderPayload($variant->id, $zone->id));
 
         $response->assertCreated()
             ->assertJsonPath('data.subtotal_piastres', 10000)
@@ -36,7 +37,8 @@ class ShippingCheckoutTest extends TestCase
     {
         [$variant, $zone] = $this->makeCheckoutFixtures(2500, 10000);
 
-        $this->postJson('/api/v1/orders', $this->orderPayload($variant->id, $zone->id))
+        $this->withHeader('Idempotency-Key', '5db7e4e1-3d7c-4b5e-9a0e-000000000002')
+            ->postJson('/api/v1/orders', $this->orderPayload($variant->id, $zone->id))
             ->assertCreated()
             ->assertJsonPath('data.shipping_piastres', 0)
             ->assertJsonPath('data.total_piastres', 10000);
