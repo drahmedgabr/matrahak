@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Account\CustomerAuthController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminBrandController;
 use App\Http\Controllers\Admin\AdminCatalogController;
@@ -9,6 +10,19 @@ use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminShippingZoneController;
 use App\Http\Controllers\Admin\AdminStorefrontController;
 use Illuminate\Support\Facades\Route;
+
+Route::prefix('account-api')->group(function (): void {
+    Route::get('/csrf', [CustomerAuthController::class, 'csrf']);
+    Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:5,1');
+    Route::post('/login', [CustomerAuthController::class, 'login'])->middleware('throttle:5,1');
+    Route::post('/password/forgot', [CustomerAuthController::class, 'sendResetLink'])->middleware('throttle:3,1');
+    Route::post('/password/reset', [CustomerAuthController::class, 'resetPassword'])->middleware('throttle:5,1');
+
+    Route::middleware('auth')->group(function (): void {
+        Route::get('/me', [CustomerAuthController::class, 'me']);
+        Route::post('/logout', [CustomerAuthController::class, 'logout']);
+    });
+});
 
 Route::prefix('admin-api')->group(function (): void {
     Route::get('/csrf', [AdminAuthController::class, 'csrf']);
