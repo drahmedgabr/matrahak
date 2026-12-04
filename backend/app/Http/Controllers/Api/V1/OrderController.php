@@ -25,6 +25,7 @@ class OrderController extends Controller
             'customer.address' => ['required', 'string', 'max:500'],
             'customer.address_details' => ['nullable', 'string', 'max:500'],
             'customer.notes' => ['nullable', 'string', 'max:2000'],
+            'shipping_zone_id' => ['required', 'integer', Rule::exists('shipping_zones', 'id')->where('is_active', true)],
             'items' => ['required', 'array', 'min:1', 'max:20'],
             'items.*.variant_id' => ['required', 'integer', 'distinct', 'exists:product_variants,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:10'],
@@ -79,20 +80,27 @@ class OrderController extends Controller
                 ];
             }
 
+            $shippingZone = ShippingZone::query()->whereKey($validated['shipping_zone_id'])->where('is_active', true)->lockForUpdate()->first();
+            if (! $shippingZone) {
+                throw ValidationException::withMessages(['shipping_zone_id' => ['منطقة التوصيل المختارة مش متاحة حاليًا. اختاري منطقة تانية.']]);
+            }
+            $shippingFee = $shippingZone->feeFor($subtotal);
             $customer = $validated['customer'];
             $order = Order::query()->create([
                 'order_number' => 'MH-'.Str::upper(Str::random(10)),
                 'customer_name' => $customer['name'],
                 'phone' => $customer['phone'],
                 'email' => $customer['email'] ?? null,
-                'city' => $customer['city'],
+                'city' => $shippingZone->governorate,
+                'shipping_zone_id' => $shippingZone->id,
+                'shipping_governorate' => $shippingZone->governorate,
+                'shipping_area' => $shippingZone->area,
                 'address' => $customer['address'],
                 'address_details' => $customer['address_details'] ?? null,
                 'customer_notes' => $customer['notes'] ?? null,
                 'subtotal_piastres' => $subtotal,
-                // Delivery fee is confirmed with the customer before order acceptance.
-                'shipping_piastres' => 0,
-                'total_piastres' => $subtotal,
+                'shipping_piastres' => $shippingFee,
+                'total_piastres' => $subtotal + $shippingFee,
                 'status' => 'pending_confirmation',
                 'payment_method' => 'cash_on_delivery',
             ]);
@@ -138,6 +146,8 @@ class OrderController extends Controller
                 'status' => $order->status,
                 'subtotal_piastres' => $order->subtotal_piastres,
                 'shipping_piastres' => $order->shipping_piastres,
+                'shipping_governorate' => $order->shipping_governorate,
+                'shipping_area' => $order->shipping_area,
                 'total_piastres' => $order->total_piastres,
                 'message' => 'تم استلام طلبك، وفريقنا هيتواصل معاكي لتأكيد التوفر ومصاريف التوصيل.',
             ],
