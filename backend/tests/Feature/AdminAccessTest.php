@@ -6,6 +6,8 @@ use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\ShippingZone;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -192,4 +194,55 @@ class AdminAccessTest extends TestCase
             ->getJson('/admin-api/orders')
             ->assertForbidden();
     }
+
+    public function test_stock_adjustments_apply_a_locked_delta_and_reject_negative_inventory(): void
+    {
+        $admin = User::query()->create([
+            'name' => 'Product Manager',
+            'email' => 'stock-manager@example.test',
+            'password' => 'a-strong-test-password',
+            'role' => 'product_manager',
+            'is_active' => true,
+        ]);
+        $category = Category::query()->create([
+            'name' => 'Boys',
+            'slug' => 'boys-stock-test',
+            'is_active' => true,
+        ]);
+        $product = Product::query()->create([
+            'category_id' => $category->id,
+            'name' => 'Stock Test Product',
+            'slug' => 'stock-test-product',
+            'status' => 'published',
+            'is_demo' => false,
+        ]);
+        $variant = ProductVariant::query()->create([
+            'product_id' => $product->id,
+            'sku' => 'STOCK-TEST-01',
+            'price_piastres' => 10000,
+            'stock_quantity' => 2,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->patchJson('/admin-api/variants/'.$variant->id, ['stock_delta' => -1])
+            ->assertOk();
+        $this->assertDatabaseHas('product_variants', ['id' => $variant->id, 'stock_quantity' => 1]);
+        $this->assertDatabaseHas('inventory_movements', [
+            'product_variant_id' => $variant->id,
+            'reason' => 'admin_adjustment',
+            'quantity_change' => -1,
+        ]);
+
+        $this->patchJson('/admin-api/variants/'.$variant->id, ['stock_delta' => -2])
+            ->assertUnprocessable();
+        $this->assertDatabaseHas('product_variants', ['id' => $variant->id, 'stock_quantity' => 1]);
+        $this->assertDatabaseCount('inventory_movements', 1);
+
+        $this->patchJson('/admin-api/variants/'.$variant->id, ['stock_delta' => 3])
+            ->assertOk();
+        $this->assertDatabaseHas('product_variants', ['id' => $variant->id, 'stock_quantity' => 4]);
+        $this->assertDatabaseCount('inventory_movements', 2);
+    }
+
 }
