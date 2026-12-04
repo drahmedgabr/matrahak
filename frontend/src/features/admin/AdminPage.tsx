@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { LogOut, Package, ShoppingBag, Users, Wallet, RefreshCw, Search } from 'lucide-react'
+import { CatalogManager } from './CatalogManager'
 
 type AdminUser = { id: number; name: string; email: string; role: string }
 type AdminOrder = {
@@ -58,6 +59,7 @@ export function AdminPage() {
   const [busy, setBusy] = useState(false)
   const [loading, setLoading] = useState(true)
   const canManageOrders = user ? ['super_admin', 'order_manager', 'customer_support'].includes(user.role) : false
+  const canManageCatalog = user ? ['super_admin', 'product_manager'].includes(user.role) : false
 
   const request = useCallback(async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
     const response = await fetch(`/admin-api/${path}`, {
@@ -194,6 +196,7 @@ export function AdminPage() {
         <button className="admin-logout" onClick={logout}><LogOut size={16} /> تسجيل الخروج</button>
       </header>
       {error && <div className="admin-error" role="alert">{error}</div>}
+      {canManageCatalog && <CatalogManager request={request} />}
       <section className="admin-kpis">
         <article><Package/><span>المنتجات</span><strong>{dashboard?.products_count ?? '—'}</strong></article>
         <article><ShoppingBag/><span>الطلبات</span><strong>{dashboard?.orders_count ?? '—'}</strong></article>
