@@ -13,6 +13,9 @@ Route::prefix('admin-api')->group(function (): void {
         Route::get('/me', [AdminAuthController::class, 'me']);
         Route::post('/logout', [AdminAuthController::class, 'logout']);
         Route::get('/dashboard', [AdminDashboardController::class, 'index']);
+    });
+
+    Route::middleware(['auth', 'admin:orders'])->group(function (): void {
         Route::get('/orders', [AdminOrderController::class, 'index']);
         Route::get('/orders/{order}', [AdminOrderController::class, 'show']);
         Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus']);
