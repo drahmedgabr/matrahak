@@ -14,12 +14,12 @@ class Product extends Model
 
     protected $fillable = [
         'category_id', 'brand_id', 'name', 'slug', 'short_description',
-        'description', 'status', 'is_featured',
+        'description', 'status', 'is_featured', 'is_demo',
     ];
 
     protected function casts(): array
     {
-        return ['is_featured' => 'boolean'];
+        return [\n            'is_featured' => 'boolean',\n            'is_demo' => 'boolean',\n        ];
     }
 
     public function category(): BelongsTo
