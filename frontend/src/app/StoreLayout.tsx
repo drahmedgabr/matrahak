@@ -1,8 +1,12 @@
 import { Link, Outlet } from 'react-router-dom'
 import { ShoppingBag } from 'lucide-react'
 import { useCart } from '../features/cart/CartContext'
+import { ShoppingBag } from 'lucide-react'
+import { useCart } from '../features/cart/CartContext'
 
 export function StoreLayout() {
+  const { itemCount } = useCart()
+
   return (
     <div className="site-shell">
       <div className="announcement">اختيارات حلوة لصغيرك… وتوصيل لحد باب البيت</div>
@@ -16,6 +20,9 @@ export function StoreLayout() {
           <Link to="/">الرئيسية</Link>
           <Link to="/shop">تسوقي حسب القسم</Link>
         </nav>
+        <Link className="header-cart-link" to="/cart" aria-label={`سلة التسوق، ${itemCount} منتجات`}>
+          <ShoppingBag size={19} /><span>السلة</span><b>{itemCount}</b>
+        </Link>
       </header>
       <main><Outlet /></main>
       <footer className="site-footer">
