@@ -2,14 +2,14 @@
 
 ## Latest automated verification
 
-The GitHub Actions workflow for commit `341819c74addd6d31807b7952ae6bf036942b7aa` completed successfully:
+The GitHub Actions workflow for commit `abb5cb5065ed7edf260cc42cfd828a85f07aebcd` completed successfully:
 
 - Backend PHP syntax checks: passed.
 - Laravel feature suite on SQLite: **71 tests passed, 317 assertions**.
 - The same Laravel feature suite on **MySQL 8.4 / InnoDB**: **71 tests passed, 317 assertions**.
 - Frontend TypeScript check and Vite production build: passed.
-- Playwright browser E2E: **4 tests passed** across desktop Chromium and mobile Chromium (customer checkout/order tracking and admin order confirmation).
-- CI run: https://github.com/drahmedgabr/matrahak/actions/runs/47310059583
+- Playwright browser E2E: **4 tests passed** across desktop Chromium and mobile Chromium (customer checkout with coupon validation/order tracking and admin order confirmation).
+- CI run: https://github.com/drahmedgabr/matrahak/actions/runs/47310299692
 
 The backend suite now runs against both in-memory SQLite and MySQL 8.4/InnoDB in CI. This verifies the current feature suite against MySQL, but it does not yet prove race behavior under simultaneous real checkout traffic or establish compatibility with the exact MySQL version and configuration on the Namecheap hosting plan.
 
