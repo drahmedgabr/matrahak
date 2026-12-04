@@ -1,6 +1,6 @@
 # MATRAHAK — Architecture & Implementation Plan
 
-**Status:** Phase 7 — Optimization and Deployment (frontend performance optimizations, reproducible dependency lockfiles, admin order date-filter/index optimization, and Wasabi private product-image integration implemented; CI verification and production hosting preflight pending)  
+**Status:** Phase 7 — Optimization and Deployment (frontend performance optimizations, reproducible dependency lockfiles, admin order date-filter/index optimization, and Wasabi private product-image integration implemented and CI-verified; real Wasabi bucket smoke test and production hosting preflight pending)  
 **Target repository:** `drahmedgabr/matrahak`  
 **Default branch:** `main`  
 **Last updated:** 2026-12-04
@@ -217,7 +217,7 @@ The supplied web PHP information reports PHP 8.5.13 and lists the core extension
 
 The implemented product-image storage decision is documented in [Wasabi Private Image Storage](wasabi-private-storage.md). Laravel stores newly uploaded product images in a private Wasabi S3-compatible bucket and remains the only component holding its credentials. The backend returns pre-signed GET URLs with a configurable 240-minute (4-hour) default. The database stores stable object keys and nullable `storage_disk` metadata, never expiring signed URLs. Existing rows with a null disk continue to resolve to their original external/local URL; the legacy local-delete path is retained only for UUID-named files created by the previous uploader. Category image and banner fields remain external URL fields and are not part of this upload flow.
 
-The S3 Flysystem adapter and AWS SDK are present in the Composer manifest and lockfile. Product upload, primary-image replacement, deletion, gallery promotion, API URL serialization, and admin gallery controls are implemented. Feature tests cover successful private upload, URL lifetime, size limits, role restrictions, replacement, deletion, and legacy path traversal. CI verification and real Wasabi bucket smoke tests are still required. Production must verify bucket privacy, endpoint/region, least-privilege credentials, CORS for browser GET requests, and real signed GET/PUT/DELETE behavior.
+The S3 Flysystem adapter and AWS SDK are present in the Composer manifest and lockfile. Product upload, primary-image replacement, deletion, gallery promotion, API URL serialization, and admin gallery controls are implemented. Feature tests cover successful private upload, URL lifetime, size boundaries, role restrictions, replacement, deletion, failed storage operations, and legacy path traversal. The latest CI run passes 69 backend tests (306 assertions) and the frontend production build. A real Wasabi bucket smoke test is still required. Production must verify bucket privacy, endpoint/region, least-privilege credentials, CORS for browser GET requests, and real signed GET/PUT/DELETE behavior.
 
 ## 11. Security, performance, and quality gates
 
