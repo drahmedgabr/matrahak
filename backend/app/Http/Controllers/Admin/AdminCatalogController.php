@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Brand;
 use App\Models\Attribute;
 use App\Models\AttributeValue;
 use App\Models\Category;
@@ -100,7 +101,7 @@ class AdminCatalogController extends Controller
         ]);
 
         $products = Product::query()
-            ->with(['category:id,name', 'images', 'variants.attributeValues.attribute'])
+            ->with(['category:id,name', 'brand:id,name,slug,logo_path', 'images', 'variants.attributeValues.attribute'])
             ->when(isset($filters['search']), fn ($query) => $query->where(function ($nested) use ($filters): void {
                 $term = trim($filters['search']);
                 $nested->where('name', 'like', '%'.$term.'%')->orWhere('slug', 'like', '%'.$term.'%');
@@ -197,6 +198,7 @@ class AdminCatalogController extends Controller
     {
         $data = $request->validate([
             'category_id' => ['sometimes', 'required', 'integer', Rule::exists('categories', 'id')->where('is_active', true)],
+            'brand_id' => ['sometimes', 'nullable', 'integer', Rule::exists('brands', 'id')->where('is_active', true)],
             'brand_id' => ['nullable', 'integer', Rule::exists('brands', 'id')->where('is_active', true)],
             'name' => ['sometimes', 'required', 'string', 'max:200'],
             'slug' => ['sometimes', 'required', 'string', 'max:220', 'alpha_dash', Rule::unique('products', 'slug')->ignore($product->id)],
@@ -339,6 +341,7 @@ class AdminCatalogController extends Controller
             'is_featured' => $product->is_featured,
             'is_demo' => $product->is_demo,
             'category' => $product->category,
+            'brand' => $product->brand,
             'image_url' => $product->images->firstWhere('is_primary', true)?->path ?? $product->images->first()?->path,
             'variants' => $product->variants->map(fn (ProductVariant $variant): array => [
                 'id' => $variant->id,
