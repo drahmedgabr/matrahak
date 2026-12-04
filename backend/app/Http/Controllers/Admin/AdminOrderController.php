@@ -10,6 +10,7 @@ use App\Models\ProductVariant;
 use App\Models\OrderStatusHistory;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -40,8 +41,16 @@ class AdminOrderController extends Controller
                     ->orWhere('customer_name', 'like', '%'.$term.'%');
             }))
             ->when(isset($filters['status']), fn ($query) => $query->where('status', $filters['status']))
-            ->when(isset($filters['from']), fn ($query) => $query->whereDate('created_at', '>=', $filters['from']))
-            ->when(isset($filters['to']), fn ($query) => $query->whereDate('created_at', '<=', $filters['to']))
+            ->when(isset($filters['from']), fn ($query) => $query->where(
+                'created_at',
+                '>=',
+                Carbon::parse($filters['from'])->startOfDay(),
+            ))
+            ->when(isset($filters['to']), fn ($query) => $query->where(
+                'created_at',
+                '<',
+                Carbon::parse($filters['to'])->startOfDay()->addDay(),
+            ))
             ->latest()
             ->paginate($filters['per_page'] ?? 20)
             ->through(fn (Order $order): array => $this->present($order));
