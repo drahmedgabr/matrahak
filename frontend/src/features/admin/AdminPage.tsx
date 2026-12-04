@@ -67,7 +67,7 @@ export function AdminPage() {
       credentials: 'same-origin',
       headers: {
         Accept: 'application/json',
-        ...(init.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(init.body && !(init.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}),
         ...(csrf ? { 'X-CSRF-TOKEN': csrf } : {}),
         ...init.headers,
       },
