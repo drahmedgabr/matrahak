@@ -470,3 +470,20 @@ button { font: inherit; }
 .coupon-discount-line { color: #52704f !important; }
 @media (max-width: 900px) { .coupon-manager-grid { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .coupon-row { grid-template-columns: minmax(0, 1fr) auto; } .coupon-row > .admin-status { grid-column: 1; justify-self: start; } .coupon-actions { grid-column: 2; grid-row: 1 / span 2; } }
+
+
+/* Brand management */
+.brand-manager-grid { display: grid; grid-template-columns: minmax(240px, .75fr) minmax(0, 1.25fr); gap: 18px; margin-top: 18px; align-items: start; }
+.brand-manager-grid .catalog-form { display: grid; gap: 12px; }
+.brand-list { display: grid; gap: 8px; }
+.brand-list h3 { margin: 0 0 5px; font-size: 14px; }
+.brand-row { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 10px; border: 1px solid #eeeae4; border-radius: 5px 12px 5px 5px; }
+.brand-row > img, .brand-placeholder { width: 40px; height: 40px; border-radius: 6px; object-fit: contain; background: #f3eee5; }
+.brand-placeholder { display: grid; place-items: center; color: #806a4e; font-weight: 700; }
+.brand-row > div:nth-child(2) { min-width: 0; display: grid; gap: 4px; font-size: 11px; }
+.brand-row small { color: #888176; font-size: 9px; }
+.brand-actions { display: flex; gap: 5px; }
+.brand-actions button { display: grid; place-items: center; border: 1px solid #e3ddd3; background: #fff; color: #806a4e; border-radius: 5px; padding: 7px; cursor: pointer; }
+.brand-actions button:disabled { opacity: .35; cursor: not-allowed; }
+@media (max-width: 900px) { .brand-manager-grid { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .brand-row { grid-template-columns: 38px minmax(0, 1fr) auto; } .brand-row > .admin-status { grid-column: 2; justify-self: start; } .brand-actions { grid-column: 3; grid-row: 1 / span 2; } }
