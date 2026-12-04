@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Order extends Model
 {
     protected $fillable = [
-        'order_number', 'customer_name', 'phone', 'email', 'city', 'address',
+        'order_number', 'customer_name', 'phone', 'email', 'city', 'shipping_zone_id', 'shipping_governorate', 'shipping_area', 'address',
         'address_details', 'customer_notes', 'subtotal_piastres',
         'shipping_piastres', 'total_piastres', 'status', 'payment_method',
     ];
@@ -20,6 +20,11 @@ class Order extends Model
             'shipping_piastres' => 'integer',
             'total_piastres' => 'integer',
         ];
+    }
+
+    public function shippingZone(): BelongsTo
+    {
+        return $this->belongsTo(ShippingZone::class);
     }
 
     public function items(): HasMany
