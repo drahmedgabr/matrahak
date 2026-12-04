@@ -90,7 +90,7 @@ Customer account endpoints use the same-origin Laravel web session and CSRF prot
 - `GET /account-api/csrf` initializes the session and returns the CSRF token.
 - `POST /account-api/register` creates a customer account; role and active state are assigned by the server. Passwords require at least 12 characters and confirmation.
 - `POST /account-api/login` and `POST /account-api/logout`; `GET /account-api/me` returns the signed-in customer profile.
-- `POST /account-api/password/forgot` sends a one-time reset link when the email belongs to a customer account. The response does not disclose whether an address is registered.
+- `POST /account-api/password/forgot` sends a one-time reset link when the email belongs to an active customer account. The response does not disclose whether an address is registered.
 - `POST /account-api/password/reset` accepts the emailed token, email, and confirmed new password. Reset tokens expire after 60 minutes and cannot be used to reset administrator accounts.
 - Registration and login are limited to 5 attempts per minute; reset-link requests are limited to 3 per minute. Existing guest checkout and guest order tracking remain available without an account.
 
