@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from './CartContext'
 import { apiRequest, ApiError } from '../../lib/api'
@@ -14,6 +14,7 @@ type OrderResponse = {
   }
 }
 type FieldErrors = Record<string, string[]>
+type ShippingZone = { id: number; governorate: string; area: string; fee_piastres: number; free_shipping_threshold_piastres: number | null; estimated_days: number }
 
 const money = (value: number) => new Intl.NumberFormat('ar-EG', { style: 'currency', currency: 'EGP' }).format(value / 100)
 
@@ -23,6 +24,25 @@ export function CheckoutPage() {
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [order, setOrder] = useState<OrderResponse['data'] | null>(null)
+  const [shippingZones, setShippingZones] = useState<ShippingZone[]>([])
+  const [shippingLoading, setShippingLoading] = useState(true)
+  const [shippingLoadError, setShippingLoadError] = useState('')
+  const [selectedGovernorate, setSelectedGovernorate] = useState('')
+  const [selectedZoneId, setSelectedZoneId] = useState('')
+
+  useEffect(() => {
+    let active = true
+    apiRequest<{ data: ShippingZone[] }>('shipping-zones')
+      .then((result) => { if (active) setShippingZones(result.data) })
+      .catch(() => { if (active) setShippingLoadError('تعذر تحميل مناطق التوصيل. حدّثي الصفحة وحاولي تاني.') })
+      .finally(() => { if (active) setShippingLoading(false) })
+    return () => { active = false }
+  }, [])
+
+  const governorates = Array.from(new Set(shippingZones.map((zone) => zone.governorate)))
+  const areas = shippingZones.filter((zone) => zone.governorate === selectedGovernorate)
+  const selectedZone = shippingZones.find((zone) => String(zone.id) === selectedZoneId) ?? null
+  const shippingFee = selectedZone && selectedZone.free_shipping_threshold_piastres !== null && subtotalPiastres >= selectedZone.free_shipping_threshold_piastres ? 0 : selectedZone?.fee_piastres ?? 0
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -34,12 +54,17 @@ export function CheckoutPage() {
         name: String(form.get('name') ?? '').trim(),
         phone: String(form.get('phone') ?? '').trim(),
         email: String(form.get('email') ?? '').trim() || null,
-        city: String(form.get('city') ?? '').trim(),
         address: String(form.get('address') ?? '').trim(),
         address_details: String(form.get('address_details') ?? '').trim() || null,
         notes: String(form.get('notes') ?? '').trim() || null,
       },
       items: items.map((item) => ({ variant_id: item.variantId, quantity: item.quantity })),
+      shipping_zone_id: Number(selectedZoneId),
+    }
+
+    if (!selectedZone) {
+      setFormError('اختاري منطقة التوصيل الأول.')
+      return
     }
 
     setSubmitting(true)
@@ -66,7 +91,7 @@ export function CheckoutPage() {
       <h1>شكرًا لثقتك في مطرحك</h1>
       <p>رقم الطلب: <strong>{order.order_number}</strong></p>
       <p>{order.message}</p>
-      <div className="success-total">الإجمالي المبدئي: {money(order.total_piastres)}</div>
+      <div className="success-total">مصاريف التوصيل: {money(order.shipping_piastres)}<br/>الإجمالي المبدئي: {money(order.total_piastres)}</div>
       <Link className="primary-button" to="/">العودة للرئيسية</Link>
     </div>
   )
@@ -93,13 +118,17 @@ export function CheckoutPage() {
             <label>الاسم بالكامل<input name="name" required maxLength={160} autoComplete="name" />{errors['customer.name'] && <small>{errors['customer.name'][0]}</small>}</label>
             <label>رقم الموبايل<input name="phone" required minLength={8} maxLength={30} type="tel" autoComplete="tel" placeholder="01xxxxxxxxx" />{errors['customer.phone'] && <small>{errors['customer.phone'][0]}</small>}</label>
             <label className="form-full">البريد الإلكتروني (اختياري)<input name="email" type="email" autoComplete="email" />{errors['customer.email'] && <small>{errors['customer.email'][0]}</small>}</label>
-            <label>المحافظة / المدينة<input name="city" required maxLength={120} autoComplete="address-level2" />{errors['customer.city'] && <small>{errors['customer.city'][0]}</small>}</label>
+            <label>المحافظة<select required value={selectedGovernorate} onChange={(event) => { setSelectedGovernorate(event.target.value); setSelectedZoneId('') }}><option value="">اختاري المحافظة</option>{governorates.map((governorate) => <option key={governorate} value={governorate}>{governorate}</option>)}</select></label>
+            <label>المنطقة / المركز<select required value={selectedZoneId} disabled={!selectedGovernorate || shippingLoading} onChange={(event) => setSelectedZoneId(event.target.value)}><option value="">اختاري المنطقة</option>{areas.map((zone) => <option key={zone.id} value={zone.id}>{zone.area}</option>)}</select></label>
+            {shippingLoadError && <p className="form-error form-full">{shippingLoadError}</p>}
+            {!shippingLoading && !shippingZones.length && !shippingLoadError && <p className="form-error form-full">مناطق التوصيل لسه مش متسجلة. تواصلي معانا أو حاولي لاحقًا.</p>}
+            {errors.shipping_zone_id && <p className="form-error form-full">{errors.shipping_zone_id[0]}</p>}
             <label className="form-full">العنوان بالتفصيل<input name="address" required maxLength={500} autoComplete="street-address" />{errors['customer.address'] && <small>{errors['customer.address'][0]}</small>}</label>
             <label className="form-full">علامة مميزة أو تفاصيل إضافية<input name="address_details" maxLength={500} /></label>
             <label className="form-full">ملاحظات الطلب<textarea name="notes" rows={3} maxLength={2000} /></label>
           </div>
           <div className="payment-note"><strong>طريقة الدفع</strong><span>الدفع عند الاستلام — تأكيد الطلب هاتليفونيًا قبل الشحن.</span></div>
-          <button className="primary-button submit-order" type="submit" disabled={submitting || hasDemoItems}>
+          <button className="primary-button submit-order" type="submit" disabled={submitting || hasDemoItems || !selectedZone || shippingLoading}>
             {submitting ? 'بنرسل طلبك...' : 'تأكيد وإرسال الطلب'}
           </button>
           {hasDemoItems && <small className="blocked-note">إرسال الطلب متوقف لأن المنتجات الحالية تجريبية.</small>}
@@ -108,8 +137,9 @@ export function CheckoutPage() {
         <aside className="cart-summary checkout-summary">
           <h2>ملخص طلبك</h2>
           {items.map((item) => <div className="checkout-item" key={item.variantId}><span>{item.productName} × {item.quantity}</span><strong>{money(item.unitPricePiastres * item.quantity)}</strong></div>)}
-          <div className="summary-total"><span>الإجمالي المبدئي</span><strong>{money(subtotalPiastres)}</strong></div>
-          <p>مصاريف التوصيل هتتحدد وتتأكد معاكي قبل اعتماد الطلب.</p>
+          <div className="checkout-item"><span>مصاريف التوصيل{selectedZone ? ` — ${selectedZone.estimated_days} أيام تقريبًا` : ''}</span><strong>{selectedZone ? money(shippingFee) : 'اختاري المنطقة'}</strong></div>
+          <div className="summary-total"><span>الإجمالي المبدئي</span><strong>{money(subtotalPiastres + shippingFee)}</strong></div>
+          <p>قيمة التوصيل بتتحسب حسب المنطقة، والشحن المجاني بيتطبق تلقائيًا لو الطلب وصل للحد المحدد.</p>
         </aside>
       </div>
     </div>
