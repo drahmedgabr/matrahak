@@ -1,0 +1,48 @@
+# MATRAHAK | مطرحك
+
+Arabic-first e-commerce platform for children's clothing and related products in Egypt.
+
+## Repository structure
+
+- `frontend/` — React, Vite, TypeScript and Tailwind storefront.
+- `backend/` — Laravel REST API.
+- `documentation/` — architecture, API and cPanel deployment documentation.
+
+## Current status
+
+- [x] Phase 1 — Analysis and Architecture
+- [ ] Phase 2 — Foundation
+- [ ] Phase 3 — Storefront
+- [ ] Phase 4 — Cart and Checkout
+- [ ] Phase 5 — Admin Dashboard
+- [ ] Phase 6 — Security and Testing
+- [ ] Phase 7 — Optimization and Deployment
+
+See [the architecture and implementation plan](documentation/architecture.md).
+
+## Local development
+
+### Frontend
+
+```bash
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+### Backend
+
+```bash
+cd backend
+cp .env.example .env
+composer install
+php artisan key:generate
+php artisan serve
+```
+
+The frontend expects the API at `/api/v1` by default. Set `VITE_API_BASE_URL` in the frontend environment when using a separate API host.
+
+## Deployment
+
+The production frontend is a static build (`frontend/dist`). Laravel runs through PHP-FPM/Apache on the hosting account; no persistent Node process or Docker container is required. Keep application source and secrets outside the public web root. Follow [the cPanel deployment guide](documentation/deployment-cpanel.md) (to be completed and verified against the actual hosting plan).
