@@ -26,6 +26,7 @@ Before the first production release, complete and record each item below:
 - [ ] Confirm the domain document root can point to the frontend static build, or agree on a reviewed public-only deployment layout.
 - [ ] Confirm same-origin routing sends `/api/v1/*` and `/admin-api/*` to Laravel's `backend/public/index.php`, while all other storefront paths fall back to the frontend `index.html`. Do not deploy until route precedence and rewrites have been tested.
 - [ ] Confirm HTTPS, secure session cookies, upload limits, writable Laravel runtime directories, and the uploads protection rules under the actual LiteSpeed/Apache configuration.
+- [ ] Configure a working SMTP mailbox, sender address, and public HTTPS `FRONTEND_URL`; send and receive a real password-reset email before enabling customer account recovery. The example `MAIL_MAILER=log` is development-only.
 - [ ] Generate and commit `frontend/package-lock.json` and `backend/composer.lock` before the release so production dependencies are reproducible. Neither lockfile is currently tracked in the repository.
 - [ ] Back up the production database before migrations; run migrations intentionally, create the first admin interactively, then verify public health, catalog, checkout, tracking, login, image upload, and role restrictions.
 
@@ -34,7 +35,7 @@ Before the first production release, complete and record each item below:
 - Checkout idempotency is implemented with a required `Idempotency-Key` UUID header and a persistent transactionally linked request record. It must pass the production database migration and end-to-end retry smoke test before live orders are accepted.
 - **Confirmed policy:** pending orders reserve stock when submitted and remain pending indefinitely until authorized administration acts; there is no automatic expiry. Administration may cancel at any stage, including after dispatch or delivery. Before dispatch, cancellation restores reserved stock exactly once. After dispatch/delivery, a reason note is required and stock is not automatically restored; staff verify the physical return and adjust inventory manually.
 - Late cancellation is an administrative decision at any stage. The system records who cancelled and the required note; physical return verification and any restocking after dispatch/delivery remain manual staff decisions.
-- Production catalog, approved product photography, shipping zones/fees, contact details, and storefront content must be entered and verified. Demo products are not production inventory.
+- Production catalog, approved product photography, shipping zones/fees, contact details, and storefront content must be entered and verified. Demo products are not production inventory. Customer registration/login and password recovery are implemented; password-reset email delivery remains dependent on production SMTP configuration.
 
 ## Frontend build
 
