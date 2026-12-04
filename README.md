@@ -14,7 +14,7 @@ Arabic-first e-commerce platform for children's clothing and related products in
 - [~] Phase 2 — Foundation (Laravel 13 / PHP 8.3–8.5 baseline, catalog and order schema, catalog and guest-order APIs, optional demo catalog committed; runtime verification pending)
 - [~] Phase 3 — Storefront (home, searchable shop, product details, persistent cart, and guest checkout UI committed)
 - [~] Phase 4 — Cart and Checkout (persistent cart, guest order submission, stock reservation, and confirmation state implemented)
-- [~] Phase 5 — Admin Dashboard (session-based admin login, role-guarded order management, dashboard KPIs, and status history implemented)
+- [~] Phase 5 — Admin Dashboard (session-based admin login, role-guarded order and catalog management, dashboard KPIs, variant stock adjustments, and status history implemented)
 - [~] Phase 6 — Security and Testing (basic admin role middleware and CI checks added; full automated tests and security review pending)
 - [ ] Phase 7 — Optimization and Deployment
 
