@@ -46,7 +46,8 @@ export function CatalogManager({ request }: { request: AdminRequest }) {
 
   async function createCategory(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const form = new FormData(event.currentTarget)
+    const formElement = event.currentTarget
+    const form = new FormData(formElement)
     setSaving(true)
     setError('')
     try {
@@ -58,7 +59,7 @@ export function CatalogManager({ request }: { request: AdminRequest }) {
           image_path: String(form.get('image_path') ?? '').trim() || null,
         }),
       })
-      event.currentTarget.reset()
+      formElement.reset()
       await refresh()
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'تعذر إضافة القسم.')
