@@ -19,7 +19,10 @@ class Product extends Model
 
     protected function casts(): array
     {
-        return [\n            'is_featured' => 'boolean',\n            'is_demo' => 'boolean',\n        ];
+        return [
+            'is_featured' => 'boolean',
+            'is_demo' => 'boolean',
+        ];
     }
 
     public function category(): BelongsTo
