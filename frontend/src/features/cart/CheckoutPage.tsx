@@ -102,7 +102,10 @@ export function CheckoutPage() {
     } catch (error) {
       if (error instanceof ApiError) {
         setErrors(error.errors ?? {})
-        if (error.errors?.coupon_code?.[0]) setCouponError(error.errors.coupon_code[0])
+        if (error.errors?.coupon_code?.[0]) {
+          setAppliedCoupon(null)
+          setCouponError(error.errors.coupon_code[0])
+        }
         setFormError(error.message)
       } else {
         setFormError('حصلت مشكلة غير متوقعة. حاولي تاني.')
@@ -120,7 +123,7 @@ export function CheckoutPage() {
       <p>رقم الطلب: <strong>{order.order_number}</strong></p>
       <p>{order.message}</p>
       <div className="success-total">{order.coupon_code && <>كود الخصم: {order.coupon_code}<br/>قيمة الخصم: {money(order.discount_piastres ?? 0)}<br/></>}مصاريف التوصيل: {money(order.shipping_piastres)}<br/>الإجمالي بعد الخصم: {money(order.total_piastres)}</div>
-      <Link className="primary-button" to="/">العودة للرئيسية</Link>
+      <div className="success-actions"><Link className="primary-button" to="/track-order">تابعي حالة طلبك</Link><Link className="continue-shopping" to="/">العودة للرئيسية</Link></div>
     </div>
   )
 
@@ -165,7 +168,7 @@ export function CheckoutPage() {
         <aside className="cart-summary checkout-summary">
           <h2>ملخص طلبك</h2>
           {items.map((item) => <div className="checkout-item" key={item.variantId}><span>{item.productName} × {item.quantity}</span><strong>{money(item.unitPricePiastres * item.quantity)}</strong></div>)}
-          <div className="coupon-checkout"><label htmlFor="checkout-coupon">كود الخصم</label><div className="coupon-checkout-entry"><input id="checkout-coupon" value={couponInput} onChange={(event) => { setCouponInput(event.target.value.toUpperCase()); setAppliedCoupon(null); setCouponError('') }} placeholder="اكتبي الكود هنا" maxLength={40}/><button type="button" onClick={() => void applyCoupon()} disabled={couponLoading || !couponInput.trim()}>{couponLoading ? 'جاري التحقق...' : 'تطبيق'}</button></div>{couponError && <small className="coupon-inline-error">{couponError}</small>}{appliedCoupon && <div className="coupon-applied"><span>تم تطبيق {appliedCoupon.code}</span><button type="button" onClick={removeCoupon}>إزالة</button></div>}</div>
+          <div className="coupon-checkout"><label htmlFor="checkout-coupon">كود الخصم</label><div className="coupon-checkout-entry"><input id="checkout-coupon" value={couponInput} onChange={(event) => { setCouponInput(event.target.value.toUpperCase()); setAppliedCoupon(null); setCouponError('') }} placeholder="اكتبي الكود هنا" maxLength={40}/><button type="button" onClick={() => void applyCoupon()} disabled={couponLoading || !couponInput.trim()}>{couponLoading ? 'جاري التحقق...' : 'تطبيق'}</button></div>{couponError && <small className="coupon-inline-error" role="alert">{couponError}</small>}{appliedCoupon && <div className="coupon-applied"><span>تم تطبيق {appliedCoupon.code}</span><button type="button" onClick={removeCoupon}>إزالة</button></div>}</div>
           <div className="checkout-item"><span>مصاريف التوصيل{selectedZone ? ` — ${selectedZone.estimated_days} أيام تقريبًا` : ''}</span><strong>{selectedZone ? money(shippingFee) : 'اختاري المنطقة'}</strong></div>
           {discount > 0 && <div className="checkout-item coupon-discount-line"><span>خصم الكوبون</span><strong>− {money(discount)}</strong></div>}
           <div className="summary-total"><span>الإجمالي بعد الخصم</span><strong>{money(subtotalPiastres - discount + shippingFee)}</strong></div>
