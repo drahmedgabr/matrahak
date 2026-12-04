@@ -9,12 +9,15 @@ type OrderResponse = {
     status: string
     subtotal_piastres: number
     shipping_piastres: number
+    coupon_code?: string | null
+    discount_piastres?: number
     total_piastres: number
     message: string
   }
 }
 type FieldErrors = Record<string, string[]>
 type ShippingZone = { id: number; governorate: string; area: string; fee_piastres: number; free_shipping_threshold_piastres: number | null; estimated_days: number }
+type CouponPreview = { code: string; discount_piastres: number; subtotal_piastres: number; message: string }
 
 const money = (value: number) => new Intl.NumberFormat('ar-EG', { style: 'currency', currency: 'EGP' }).format(value / 100)
 
@@ -29,6 +32,10 @@ export function CheckoutPage() {
   const [shippingLoadError, setShippingLoadError] = useState('')
   const [selectedGovernorate, setSelectedGovernorate] = useState('')
   const [selectedZoneId, setSelectedZoneId] = useState('')
+  const [couponInput, setCouponInput] = useState('')
+  const [appliedCoupon, setAppliedCoupon] = useState<CouponPreview | null>(null)
+  const [couponError, setCouponError] = useState('')
+  const [couponLoading, setCouponLoading] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -43,6 +50,25 @@ export function CheckoutPage() {
   const areas = shippingZones.filter((zone) => zone.governorate === selectedGovernorate)
   const selectedZone = shippingZones.find((zone) => String(zone.id) === selectedZoneId) ?? null
   const shippingFee = selectedZone && selectedZone.free_shipping_threshold_piastres !== null && subtotalPiastres >= selectedZone.free_shipping_threshold_piastres ? 0 : selectedZone?.fee_piastres ?? 0
+  const discount = appliedCoupon?.discount_piastres ?? 0
+
+  async function applyCoupon() {
+    if (!couponInput.trim()) { setCouponError('اكتبي كود الخصم الأول.'); return }
+    setCouponLoading(true); setCouponError('')
+    try {
+      const result = await apiRequest<{ data: CouponPreview }>('coupons/validate', {
+        method: 'POST',
+        body: JSON.stringify({ code: couponInput.trim(), items: items.map((item) => ({ variant_id: item.variantId, quantity: item.quantity })) }),
+      })
+      setAppliedCoupon(result.data)
+      setCouponInput(result.data.code)
+    } catch (reason) {
+      setAppliedCoupon(null)
+      setCouponError(reason instanceof ApiError ? reason.message : 'تعذر التحقق من كود الخصم.')
+    } finally { setCouponLoading(false) }
+  }
+
+  function removeCoupon() { setAppliedCoupon(null); setCouponInput(''); setCouponError('') }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -60,6 +86,7 @@ export function CheckoutPage() {
       },
       items: items.map((item) => ({ variant_id: item.variantId, quantity: item.quantity })),
       shipping_zone_id: Number(selectedZoneId),
+      ...(appliedCoupon ? { coupon_code: appliedCoupon.code } : {}),
     }
 
     if (!selectedZone) {
@@ -91,7 +118,7 @@ export function CheckoutPage() {
       <h1>شكرًا لثقتك في مطرحك</h1>
       <p>رقم الطلب: <strong>{order.order_number}</strong></p>
       <p>{order.message}</p>
-      <div className="success-total">مصاريف التوصيل: {money(order.shipping_piastres)}<br/>الإجمالي المبدئي: {money(order.total_piastres)}</div>
+      <div className="success-total">{order.coupon_code && <>كود الخصم: {order.coupon_code}<br/>قيمة الخصم: {money(order.discount_piastres ?? 0)}<br/></>}مصاريف التوصيل: {money(order.shipping_piastres)}<br/>الإجمالي بعد الخصم: {money(order.total_piastres)}</div>
       <Link className="primary-button" to="/">العودة للرئيسية</Link>
     </div>
   )
@@ -137,8 +164,10 @@ export function CheckoutPage() {
         <aside className="cart-summary checkout-summary">
           <h2>ملخص طلبك</h2>
           {items.map((item) => <div className="checkout-item" key={item.variantId}><span>{item.productName} × {item.quantity}</span><strong>{money(item.unitPricePiastres * item.quantity)}</strong></div>)}
+          <div className="coupon-checkout"><label htmlFor="checkout-coupon">كود الخصم</label><div className="coupon-checkout-entry"><input id="checkout-coupon" value={couponInput} onChange={(event) => { setCouponInput(event.target.value.toUpperCase()); setAppliedCoupon(null); setCouponError('') }} placeholder="اكتبي الكود هنا" maxLength={40}/><button type="button" onClick={() => void applyCoupon()} disabled={couponLoading || !couponInput.trim()}>{couponLoading ? 'جاري التحقق...' : 'تطبيق'}</button></div>{couponError && <small className="coupon-inline-error">{couponError}</small>}{appliedCoupon && <div className="coupon-applied"><span>تم تطبيق {appliedCoupon.code}</span><button type="button" onClick={removeCoupon}>إزالة</button></div>}</div>
           <div className="checkout-item"><span>مصاريف التوصيل{selectedZone ? ` — ${selectedZone.estimated_days} أيام تقريبًا` : ''}</span><strong>{selectedZone ? money(shippingFee) : 'اختاري المنطقة'}</strong></div>
-          <div className="summary-total"><span>الإجمالي المبدئي</span><strong>{money(subtotalPiastres + shippingFee)}</strong></div>
+          {discount > 0 && <div className="checkout-item coupon-discount-line"><span>خصم الكوبون</span><strong>− {money(discount)}</strong></div>}
+          <div className="summary-total"><span>الإجمالي بعد الخصم</span><strong>{money(subtotalPiastres - discount + shippingFee)}</strong></div>
           <p>قيمة التوصيل بتتحسب حسب المنطقة، والشحن المجاني بيتطبق تلقائيًا لو الطلب وصل للحد المحدد.</p>
         </aside>
       </div>
