@@ -246,3 +246,107 @@ test('admin can sign in, inspect an order, and confirm it', async ({ page }) => 
   await page.getByRole('button', { name: 'حفظ الحالة' }).click()
   await expect(page.locator('.admin-table tbody tr .admin-status')).toHaveText('تم التأكيد')
 })
+
+
+test('customer can register, recover from a validation error, and manage the wishlist', async ({ page }) => {
+  let registered = false
+  let saved = false
+  let registrationAttempts = 0
+  const customer = { id: 55, name: 'عميلة الاختبار', email: 'customer@matrahak.test' }
+  const wishlistProduct = {
+    id: product.id,
+    name: product.name,
+    slug: product.slug,
+    short_description: product.short_description,
+    image_url: null,
+    price_from_piastres: 12500,
+    category: product.category,
+    brand: null,
+  }
+
+  await page.route('**/api/v1/**', async (route) => {
+    const request = route.request()
+    const path = new URL(request.url()).pathname.replace('/api/v1', '')
+    if (path === '/storefront' && request.method() === 'GET') {
+      return route.fulfill({ json: { data: { settings: { store_name: 'مطرحك' }, banners: [] } } })
+    }
+    if (path === '/products/' + product.slug && request.method() === 'GET') {
+      return route.fulfill({ json: { data: product } })
+    }
+    return route.fulfill({ status: 404, json: { message: 'Unexpected storefront request: ' + path } })
+  })
+
+  await page.route('**/account-api/**', async (route) => {
+    const request = route.request()
+    const path = new URL(request.url()).pathname.replace('/account-api/', '')
+
+    if (path === 'csrf' && request.method() === 'GET') {
+      return route.fulfill({ json: { csrf_token: 'customer-e2e-csrf' } })
+    }
+    if (path === 'me' && request.method() === 'GET') {
+      return registered
+        ? route.fulfill({ json: { data: customer } })
+        : route.fulfill({ status: 401, json: { message: 'Unauthenticated.' } })
+    }
+    if (path === 'register' && request.method() === 'POST') {
+      registrationAttempts++
+      expect(request.headers()['x-csrf-token']).toBe('customer-e2e-csrf')
+      const body = request.postDataJSON()
+      expect(body.email).toBe(customer.email)
+      if (body.password !== body.password_confirmation) {
+        return route.fulfill({
+          status: 422,
+          json: { message: 'بيانات التسجيل غير صحيحة.', errors: { password_confirmation: ['كلمة المرور غير متطابقة.'] } },
+        })
+      }
+      registered = true
+      return route.fulfill({ status: 201, json: { data: customer } })
+    }
+    if (path === 'orders' && request.method() === 'GET') {
+      return route.fulfill({ json: { data: [], current_page: 1, last_page: 1, total: 0 } })
+    }
+    if (path === 'wishlist' && request.method() === 'GET') {
+      return route.fulfill({ json: { data: saved ? [wishlistProduct] : [] } })
+    }
+    if (path === 'wishlist/' + product.slug && request.method() === 'POST') {
+      expect(request.headers()['x-csrf-token']).toBe('customer-e2e-csrf')
+      saved = true
+      return route.fulfill({ status: 201, json: { message: 'تمت الإضافة للمفضلة.' } })
+    }
+    if (path === 'wishlist/' + product.slug && request.method() === 'DELETE') {
+      expect(request.headers()['x-csrf-token']).toBe('customer-e2e-csrf')
+      saved = false
+      return route.fulfill({ json: { message: 'تمت الإزالة من المفضلة.' } })
+    }
+
+    return route.fulfill({ status: 404, json: { message: 'Unexpected account request: ' + path } })
+  })
+
+  await page.goto('/account')
+  await expect(page.getByRole('heading', { name: 'تسجيل الدخول' })).toBeVisible()
+  await page.getByRole('button', { name: /لسه معندكيش حساب/ }).click()
+  await expect(page.getByRole('heading', { name: 'إنشاء حساب جديد' })).toBeVisible()
+  await page.getByLabel('الاسم بالكامل').fill(customer.name)
+  await page.getByLabel('البريد الإلكتروني').fill(customer.email)
+  await page.getByLabel('كلمة المرور').fill('StrongPassword123!')
+  await page.getByLabel('تأكيد كلمة المرور').fill('DifferentPassword123!')
+  await page.getByRole('button', { name: 'إنشاء الحساب' }).click()
+  await expect(page.getByRole('alert')).toHaveText('كلمة المرور غير متطابقة.')
+
+  await page.getByLabel('تأكيد كلمة المرور').fill('StrongPassword123!')
+  await page.getByRole('button', { name: 'إنشاء الحساب' }).click()
+  await expect(page.getByRole('heading', { name: 'أهلًا يا عميلة الاختبار' })).toBeVisible()
+  await expect(page.getByText('لسه معندكيش طلبات مرتبطة بالحساب')).toBeVisible()
+  expect(registrationAttempts).toBe(2)
+
+  await page.goto('/products/' + product.slug)
+  await expect(page.getByRole('heading', { name: product.name })).toBeVisible()
+  await page.getByRole('button', { name: 'إضافة للمفضلة' }).click()
+  await expect(page.getByRole('button', { name: 'إزالة من المفضلة' })).toHaveAttribute('aria-pressed', 'true')
+
+  await page.goto('/wishlist')
+  await expect(page.getByRole('heading', { name: 'قائمة المفضلة' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: product.name })).toBeVisible()
+  await page.getByRole('button', { name: 'إزالة من المفضلة' }).click()
+  await expect(page.getByRole('heading', { name: 'لسه مفيش منتجات في المفضلة' })).toBeVisible()
+})
