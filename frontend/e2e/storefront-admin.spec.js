@@ -107,7 +107,7 @@ test('customer can browse, add to cart, submit a guest order, and track it', asy
   await expect(page.getByRole('heading', { name: product.name })).toBeVisible()
   await page.getByRole('button', { name: 'إضافة للسلة' }).click()
 
-  await page.getByRole('link', { name: /السلة/ }).click()
+  await page.getByRole('link', { name: /سلة التسوق/ }).click()
   await expect(page.getByRole('heading', { name: 'سلة التسوق' })).toBeVisible()
   await expect(page.getByText(product.name)).toBeVisible()
   await page.getByRole('link', { name: 'كمّلي بيانات الطلب' }).click()
