@@ -54,6 +54,12 @@ Demo prices and stock are fictional. Do not use them for live checkout, real sto
 - Demo products are deliberately rejected by the order endpoint. The sample catalog is for display only.
 
 
+## Guest order tracking
+
+- `POST /api/v1/orders/track` requires both `order_number` and the exact phone number submitted at checkout.
+- The endpoint is rate-limited to 5 attempts per minute and returns only order status, item summary, delivery area, totals, and public status timestamps.
+- Customer address, email, internal order notes, and admin-only status notes are never returned.
+
 ## Shipping administration
 
 - `GET /api/v1/shipping-zones` returns active zones only.
