@@ -10,6 +10,8 @@ type TrackedOrder = {
   shipping_area: string | null
   subtotal_piastres: number
   shipping_piastres: number
+  coupon_code: string | null
+  discount_piastres: number
   total_piastres: number
   items: { product_name: string; variant_attributes: { attribute: string | null; value: string }[] | null; quantity: number; line_total_piastres: number }[]
   status_history: { to_status: string; created_at: string | null }[]
@@ -74,7 +76,7 @@ export function TrackOrderPage() {
           )}
           <div className="tracked-order-grid">
             <div className="tracked-card"><h3>تفاصيل التوصيل</h3><p>{order.shipping_governorate ?? '—'}{order.shipping_area ? ' — ' + order.shipping_area : ''}</p><small>العنوان التفصيلي تم تسجيله مع الطلب.</small></div>
-            <div className="tracked-card"><h3>ملخص الحساب</h3><div><span>قيمة المنتجات</span><strong>{money(order.subtotal_piastres)}</strong></div><div><span>مصاريف التوصيل</span><strong>{money(order.shipping_piastres)}</strong></div><div className="tracked-total"><span>الإجمالي</span><strong>{money(order.total_piastres)}</strong></div></div>
+            <div className="tracked-card"><h3>ملخص الحساب</h3><div><span>قيمة المنتجات</span><strong>{money(order.subtotal_piastres)}</strong></div><div><span>مصاريف التوصيل</span><strong>{money(order.shipping_piastres)}</strong></div>{order.coupon_code && <div><span>خصم {order.coupon_code}</span><strong>− {money(order.discount_piastres)}</strong></div>}<div className="tracked-total"><span>الإجمالي</span><strong>{money(order.total_piastres)}</strong></div></div>
           </div>
           <div className="tracked-card tracked-items"><h3>المنتجات</h3>{order.items.map((item, index) => <div className="tracked-item" key={index}><span><strong>{item.product_name} × {item.quantity}</strong><small>{(item.variant_attributes ?? []).map((attribute) => attribute.value).join(' / ')}</small></span><strong>{money(item.line_total_piastres)}</strong></div>)}</div>
           <div className="tracked-card"><h3>سجل تحديثات الطلب</h3><ol className="track-history">{history.map((item, index) => <li key={index}><strong>{labels[item.to_status] ?? item.to_status}</strong><small>{date(item.created_at)}</small></li>)}</ol></div>
