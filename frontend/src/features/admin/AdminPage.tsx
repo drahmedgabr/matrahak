@@ -209,7 +209,7 @@ export function AdminPage() {
         <div className="admin-table-wrap">
           <table className="admin-table">
             <thead><tr><th>رقم الطلب</th><th>العميل</th><th>الموبايل</th><th>الإجمالي</th><th>الحالة</th><th>التاريخ</th></tr></thead>
-            <tbody>{orders.map((order) => <tr key={order.id} className={selected?.id === order.id ? 'selected' : ''} onClick={() => void loadOrder(order.id)}><td><button className="admin-order-link" onClick={() => void loadOrder(order.id)}>{order.order_number}</button></td><td>{order.customer_name}</td><td dir="ltr">{order.phone}</td><td>{money(order.total_piastres)}</td><td><span className={`admin-status status-${order.status}`}>{STATUS_LABELS[order.status] ?? order.status}</span></td><td>{order.created_at ? new Date(order.created_at).toLocaleDateString('ar-EG') : '—'}</td></tr>)}</tbody>
+            <tbody>{orders.map((order) => <tr key={order.id} className={selected?.id === order.id ? 'selected' : ''} onClick={() => void loadOrder(order.id)}><td><button className="admin-order-link" onClick={(event) => { event.stopPropagation(); void loadOrder(order.id) }}>{order.order_number}</button></td><td>{order.customer_name}</td><td dir="ltr">{order.phone}</td><td>{money(order.total_piastres)}</td><td><span className={`admin-status status-${order.status}`}>{STATUS_LABELS[order.status] ?? order.status}</span></td><td>{order.created_at ? new Date(order.created_at).toLocaleDateString('ar-EG') : '—'}</td></tr>)}</tbody>
           </table>
           {!orders.length && <p className="admin-empty">مفيش طلبات مطابقة للبحث.</p>}
         </div>
