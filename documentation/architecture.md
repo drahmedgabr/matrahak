@@ -173,7 +173,7 @@ Checkout transaction outline:
 7. Record initial Pending Confirmation status history.
 8. Commit, then return order number and safe confirmation details.
 
-Any failure rolls back the entire transaction. Idempotency protection should prevent accidental duplicate order submissions.
+Any failure rolls back the entire transaction. Checkout idempotency is enforced with a client UUID key persisted in the same transaction as the order. Retries with the same key and payload replay the original order; a changed payload with the same key is rejected.
 
 ## 8. Authentication and authorization
 
