@@ -29,7 +29,7 @@ All catalog endpoints are public and return JSON. Prices are integer piastres (E
 - `sort`: `newest` (default), `price_asc`, or `price_desc`.
 - `per_page`: 1–48; defaults to 12.
 
-Product list results include a primary `image_url`, category, demo marker, available variants, and minimum/maximum price in piastres. Detail results also include the image gallery.
+Product list results include a primary `image_url`, category, demo marker, available variants, and minimum/maximum price in piastres. Detail results also include the image gallery. For Wasabi-backed images, `image_url` and gallery `url` values are pre-signed GET URLs with a configurable 240-minute default lifetime; clients must refetch product data to obtain a fresh URL after expiry. Legacy external and local image URLs remain unchanged until migrated.
 
 ## Demo catalog visibility
 
@@ -125,7 +125,7 @@ Admin routes use the same-origin Laravel web session and CSRF protection under `
 - `GET/POST /admin-api/brands`, `PATCH/DELETE /admin-api/brands/{id}`; brands with linked products cannot be deleted and should be deactivated instead.
 - `GET/POST /admin-api/categories`, `PATCH/DELETE /admin-api/categories/{id}`.
 - `GET /admin-api/attributes` supplies configured variant values.
-- `POST /admin-api/products/{id}/images` accepts multiple sequential image uploads (JPEG, PNG, WebP; up to 5 MB each); `DELETE /admin-api/products/{id}/images/{image}` removes an image.
+- `POST /admin-api/products/{id}/images` accepts one image per request (JPEG, PNG, WebP; up to 5 MB) and stores it in the private Wasabi bucket. Send multipart `image`; optionally send `is_primary=true` to make it the primary image while retaining the previous image in the gallery. `DELETE /admin-api/products/{id}/images/{image}` removes only that product's image object and record; deleting the primary image promotes the next gallery image.
 - `GET/POST /admin-api/products`, `PATCH/DELETE /admin-api/products/{id}`, `PATCH /admin-api/variants/{id}`.
 - Catalog management is limited to `super_admin` and `product_manager`; order management is limited to `super_admin`, `order_manager`, and `customer_support`.
 
