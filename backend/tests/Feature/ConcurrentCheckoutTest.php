@@ -1,15 +1,15 @@
 <?php
 
-namespace Tests\\Feature;
+namespace Tests\Feature;
 
-use App\\Models\\Category;
-use App\\Models\\Order;
-use App\\Models\\Product;
-use App\\Models\\ProductVariant;
-use App\\Models\\ShippingZone;
-use Illuminate\\Foundation\\Testing\\DatabaseMigrations;
-use Symfony\\Component\\Process\\Process;
-use Tests\\TestCase;
+use App\Models\Category;
+use App\Models\Order;
+use App\Models\Product;
+use App\Models\ProductVariant;
+use App\Models\ShippingZone;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Symfony\Component\Process\Process;
+use Tests\TestCase;
 
 class ConcurrentCheckoutTest extends TestCase
 {
@@ -49,9 +49,10 @@ class ConcurrentCheckoutTest extends TestCase
             'items' => [['variant_id' => $variant->id, 'quantity' => 1]],
         ];
 
+        $encodedPayload = base64_encode(json_encode($payload, JSON_THROW_ON_ERROR));
         $processes = [
-            new Process([PHP_BINARY, $worker, $barrier, '10000000-0000-4000-8000-000000000001', base64_encode(json_encode($payload, JSON_THROW_ON_ERROR))], base_path()),
-            new Process([PHP_BINARY, $worker, $barrier, '20000000-0000-4000-8000-000000000002', base64_encode(json_encode($payload, JSON_THROW_ON_ERROR))], base_path()),
+            new Process([PHP_BINARY, $worker, $barrier, '10000000-0000-4000-8000-000000000001', $encodedPayload], base_path()),
+            new Process([PHP_BINARY, $worker, $barrier, '20000000-0000-4000-8000-000000000002', $encodedPayload], base_path()),
         ];
 
         try {
