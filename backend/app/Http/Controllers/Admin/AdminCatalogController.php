@@ -97,7 +97,7 @@ class AdminCatalogController extends Controller
         ]);
 
         $products = Product::query()
-            ->with(['category:id,name', 'images', 'variants'])
+            ->with(['category:id,name', 'images', 'variants.attributeValues.attribute'])
             ->when(isset($filters['search']), fn ($query) => $query->where(function ($nested) use ($filters): void {
                 $term = trim($filters['search']);
                 $nested->where('name', 'like', '%'.$term.'%')->orWhere('slug', 'like', '%'.$term.'%');
