@@ -54,7 +54,7 @@ Demo prices and stock are fictional. Do not use them for live checkout, real sto
 - Items contain `variant_id` and `quantity`. The server always reloads variant prices and stock; client-submitted prices are never accepted.
 - The client must send a UUID in the `Idempotency-Key` header. Keep the same key for retries of the same checkout attempt. A repeated key with the same normalized payload returns the original order (HTTP 200) without reserving stock or consuming a coupon again; reusing the key with different order data returns HTTP 409. A new checkout attempt must use a new key.
 - Order creation and the idempotency record are committed in one database transaction; the transaction locks requested variants, reserves stock, and records inventory movements.
-- New orders use `pending_confirmation` status. The server calculates the delivery fee from the selected active shipping zone, applies its optional free-shipping threshold, and snapshots the selected governorate, area, and fee on the order.
+- New orders use `pending_confirmation` status. Authorized administration can cancel at any stage. Before dispatch, cancellation releases reserved stock once; after dispatch/delivery, a cancellation note is required and stock is not automatically restocked until staff verify the physical return. The server calculates the delivery fee from the selected active shipping zone, applies its optional free-shipping threshold, and snapshots the selected governorate, area, and fee on the order.
 - Demo products are deliberately rejected by the order endpoint. The sample catalog is for display only.
 
 
