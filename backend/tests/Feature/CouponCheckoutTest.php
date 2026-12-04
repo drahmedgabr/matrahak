@@ -75,6 +75,43 @@ class CouponCheckoutTest extends TestCase
         ])->assertUnprocessable()->assertJsonValidationErrors(['code']);
     }
 
+
+    public function test_coupon_preview_fetches_multiple_variants_in_one_query(): void
+    {
+        [$variant, , $coupon] = $this->fixtures();
+
+        $category = Category::query()->create([
+            'name' => 'Boys', 'slug' => 'boys-coupon-batch-test', 'is_active' => true,
+        ]);
+        $product = Product::query()->create([
+            'category_id' => $category->id, 'name' => 'Second Set',
+            'slug' => 'second-set-coupon-batch-test', 'status' => 'published', 'is_demo' => false,
+        ]);
+        $secondVariant = ProductVariant::query()->create([
+            'product_id' => $product->id, 'sku' => 'COUPON-BATCH-SECOND',
+            'price_piastres' => 10000, 'stock_quantity' => 5, 'is_active' => true,
+        ]);
+
+        $variantQueries = 0;
+        DB::listen(function (QueryExecuted $query) use (&$variantQueries): void {
+            if (preg_match('/\\bproduct_variants\\b/i', $query->sql) === 1) {
+                $variantQueries++;
+            }
+        });
+
+        $this->postJson('/api/v1/coupons/validate', [
+            'code' => $coupon->code,
+            'items' => [
+                ['variant_id' => $variant->id, 'quantity' => 1],
+                ['variant_id' => $secondVariant->id, 'quantity' => 1],
+            ],
+        ])->assertOk()
+            ->assertJsonPath('data.subtotal_piastres', 20000)
+            ->assertJsonPath('data.discount_piastres', 3000);
+
+        $this->assertSame(1, $variantQueries, 'All cart variants should be fetched in one batched query.');
+    }
+
     private function fixtures(?int $usageLimit = 20): array
     {
         $category = Category::query()->create([
