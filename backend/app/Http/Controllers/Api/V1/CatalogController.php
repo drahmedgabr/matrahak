@@ -80,6 +80,7 @@ class CatalogController extends Controller
             ->when(! config('catalog.show_demo_products'), fn ($query) => $query->where('is_demo', false))
             ->with([
                 'category:id,name,slug',
+                'brand:id,name,slug,logo_path',
                 'images',
                 'variants' => fn ($query) => $query->where('is_active', true)->orderBy('price_piastres'),
                 'variants.attributeValues.attribute:id,name,slug',
@@ -101,6 +102,7 @@ class CatalogController extends Controller
             'is_featured' => $product->is_featured,
             'is_demo' => $product->is_demo,
             'category' => $product->category,
+            'brand' => $product->brand,
             'image_url' => $primaryImage?->path,
             'price_from_piastres' => $prices->isNotEmpty() ? $prices->min() : null,
             'price_to_piastres' => $prices->isNotEmpty() ? $prices->max() : null,
