@@ -106,10 +106,9 @@ class CatalogController extends Controller
             'price_to_piastres' => $prices->isNotEmpty() ? $prices->max() : null,
             'variants' => $variants->map(fn ($variant): array => [
                 'id' => $variant->id,
-                'sku' => $variant->sku,
                 'price_piastres' => $variant->price_piastres,
                 'sale_price_piastres' => $variant->sale_price_piastres,
-                'stock_quantity' => $variant->stock_quantity,
+                'in_stock' => $variant->stock_quantity > 0,
                 'attributes' => $variant->attributeValues->map(fn ($value): array => [
                     'attribute' => $value->attribute?->name,
                     'value' => $value->value,
