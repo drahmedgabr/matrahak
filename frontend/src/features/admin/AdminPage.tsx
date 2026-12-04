@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { LogOut, Package, ShoppingBag, Users, Wallet, RefreshCw, Search } from 'lucide-react'
 import { CatalogManager } from './CatalogManager'
 import { ShippingManager } from './ShippingManager'
+import { CouponManager } from './CouponManager'
 
 type AdminUser = { id: number; name: string; email: string; role: string }
 type AdminOrder = {
@@ -201,6 +202,7 @@ export function AdminPage() {
       </header>
       {error && <div className="admin-error" role="alert">{error}</div>}
       {canManageCatalog && <CatalogManager request={request} />}
+      {canManageCatalog && <CouponManager request={request} />}
       {canManageShipping && <ShippingManager request={request} />}
       <section className="admin-kpis">
         <article><Package/><span>المنتجات</span><strong>{dashboard?.products_count ?? '—'}</strong></article>
