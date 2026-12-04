@@ -86,7 +86,7 @@ class AdminOrderController extends Controller
     {
         $validated = $request->validate([
             'status' => ['required', Rule::in(self::STATUSES)],
-            'note' => ['nullable', 'string', 'max:2000'],
+            'note' => [Rule::requiredIf(fn () => $request->input('status') === 'cancelled' && in_array($order->status, ['out_for_delivery', 'delivered'], true)), 'nullable', 'string', 'max:2000'],
         ]);
 
         $allowed = [
@@ -94,7 +94,7 @@ class AdminOrderController extends Controller
             'confirmed' => ['preparing', 'cancelled'],
             'preparing' => ['out_for_delivery', 'cancelled'],
             'out_for_delivery' => ['delivered', 'cancelled'],
-            'delivered' => [],
+            'delivered' => ['cancelled'],
             'cancelled' => [],
         ];
 
@@ -110,6 +110,9 @@ class AdminOrderController extends Controller
             if ($next === $lockedOrder->status) return;
 
             if ($next === 'cancelled') {
+                // Before dispatch, reserved stock is safe to release automatically.
+                // After dispatch/delivery, staff must verify the physical return before restocking.
+                if (in_array($lockedOrder->status, ['pending_confirmation', 'confirmed', 'preparing'], true)) {
                 foreach ($lockedOrder->items()->whereNotNull('product_variant_id')->get() as $item) {
                     $variant = ProductVariant::query()->whereKey($item->product_variant_id)->lockForUpdate()->first();
                     if (! $variant) continue;
@@ -123,6 +126,7 @@ class AdminOrderController extends Controller
                         'reference_id' => $lockedOrder->id,
                         'note' => 'Stock released for cancelled '.$lockedOrder->order_number,
                     ]);
+                }
                 }
 
                 if ($lockedOrder->coupon_id) {
