@@ -27,6 +27,7 @@ export function StoreLayout() {
           <Link to="/">الرئيسية</Link>
           <Link to="/shop">تسوقي حسب القسم</Link>
           <Link to="/track-order">تتبعي طلبك</Link>
+          <Link to="/account">حسابي</Link>
         </nav>
         <Link className="header-cart-link" to="/cart" aria-label={`سلة التسوق، ${itemCount} منتجات`}>
           <ShoppingBag size={19} /><span>السلة</span><b>{itemCount}</b>
