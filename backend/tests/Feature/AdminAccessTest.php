@@ -31,6 +31,22 @@ class AdminAccessTest extends TestCase
             ->assertJsonPath('data.revenue_piastres', 0);
     }
 
+    public function test_product_manager_can_access_catalog_management(): void
+    {
+        $admin = User::query()->create([
+            'name' => 'Product Manager',
+            'email' => 'catalog@example.test',
+            'password' => 'a-strong-test-password',
+            'role' => 'product_manager',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->getJson('/admin-api/categories')
+            ->assertOk()
+            ->assertJsonPath('data', []);
+    }
+
     public function test_product_manager_cannot_access_order_management(): void
     {
         $admin = User::query()->create([
