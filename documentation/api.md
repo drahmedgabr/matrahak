@@ -51,3 +51,18 @@ Demo prices and stock are fictional. Do not use them for live checkout, real sto
 - Order creation runs in a database transaction, locks requested variants, reserves stock, and records inventory movements.
 - New orders use `pending_confirmation` status. Delivery fees are not yet configured and are confirmed with the customer before acceptance; the initial total is the merchandise subtotal.
 - Demo products are deliberately rejected by the order endpoint. The sample catalog is for display only.
+
+
+## Admin API
+
+Admin routes use the same-origin Laravel web session and CSRF protection under `/admin-api`:
+
+- `GET /admin-api/csrf` — initialize a CSRF token.
+- `POST /admin-api/login` — email/password login, limited to 5 attempts per minute.
+- `GET /admin-api/me` and `POST /admin-api/logout`.
+- `GET /admin-api/dashboard` — overview KPIs; only delivered orders contribute to revenue.
+- `GET /admin-api/orders`, `GET /admin-api/orders/{id}`, `PATCH /admin-api/orders/{id}/status`.
+
+Admin accounts are not self-registered. After migrations, create the first account from the backend CLI with `php artisan matrahak:make-admin admin@example.com --name="Store Admin"`. The command prompts for a password (minimum 12 characters). Never put a real admin password in source control or a seed file.
+
+Roles currently supported: `super_admin`, `product_manager`, `order_manager`, and `customer_support`. Order access is restricted to super admins, order managers, and customer support. Product-management screens and finer-grained permissions remain future work.
