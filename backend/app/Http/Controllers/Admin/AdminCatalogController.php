@@ -190,7 +190,7 @@ class AdminCatalogController extends Controller
         });
 
         return response()->json(['data' => $this->presentProduct(
-            $product->fresh()->load(['category:id,name', 'images', 'variants.attributeValues.attribute'])
+            $product->fresh()->load(['category:id,name', 'brand:id,name,slug,logo_path', 'images', 'variants.attributeValues.attribute'])
         )], 201);
     }
 
@@ -199,7 +199,6 @@ class AdminCatalogController extends Controller
         $data = $request->validate([
             'category_id' => ['sometimes', 'required', 'integer', Rule::exists('categories', 'id')->where('is_active', true)],
             'brand_id' => ['sometimes', 'nullable', 'integer', Rule::exists('brands', 'id')->where('is_active', true)],
-            'brand_id' => ['nullable', 'integer', Rule::exists('brands', 'id')->where('is_active', true)],
             'name' => ['sometimes', 'required', 'string', 'max:200'],
             'slug' => ['sometimes', 'required', 'string', 'max:220', 'alpha_dash', Rule::unique('products', 'slug')->ignore($product->id)],
             'short_description' => ['nullable', 'string', 'max:500'],
