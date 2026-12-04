@@ -32,6 +32,8 @@ class OrderTrackingController extends Controller
             'created_at' => $order->created_at?->toIso8601String(),
             'shipping_governorate' => $order->shipping_governorate ?? $order->city,
             'shipping_area' => $order->shipping_area,
+            'coupon_code' => $order->coupon_code,
+            'discount_piastres' => $order->discount_piastres,
             'subtotal_piastres' => $order->subtotal_piastres,
             'shipping_piastres' => $order->shipping_piastres,
             'total_piastres' => $order->total_piastres,
