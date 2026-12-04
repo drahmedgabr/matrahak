@@ -150,6 +150,7 @@ class AdminCatalogController extends Controller
                 'description' => $data['description'] ?? null,
                 'status' => $data['status'],
                 'is_featured' => $data['is_featured'] ?? false,
+                'is_demo' => false,
             ]);
 
             if (! empty($data['image_url'])) {
@@ -185,7 +186,7 @@ class AdminCatalogController extends Controller
         });
 
         return response()->json(['data' => $this->presentProduct(
-            $product->load(['category:id,name', 'images', 'variants.attributeValues.attribute'])
+            $product->fresh()->load(['category:id,name', 'images', 'variants.attributeValues.attribute'])
         )], 201);
     }
 
