@@ -55,11 +55,13 @@ export function HomePage() {
   const categoriesQuery = useQuery({
     queryKey: ['catalog', 'categories'],
     queryFn: () => apiRequest<ApiCollection<Category>>('categories'),
+    staleTime: 60_000,
   })
 
   const productsQuery = useQuery({
     queryKey: ['catalog', 'featured-products'],
     queryFn: () => apiRequest<PaginatedProducts>('products?featured=true&per_page=8'),
+    staleTime: 60_000,
   })
 
   const categories = categoriesQuery.data?.data ?? []
@@ -69,9 +71,9 @@ export function HomePage() {
     <>
       {banners.length > 0 ? (
         <section className="home-banner" aria-label="عروض المتجر">
-          {banners.slice(0, 3).map((banner) => (
+          {banners.slice(0, 3).map((banner, index) => (
             <article className="home-banner-slide" key={banner.id}>
-              <img src={banner.image_url} alt={banner.image_alt ?? banner.title} />
+              <img src={banner.image_url} alt={banner.image_alt ?? banner.title} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} />
               <div className="home-banner-copy"><span className="eyebrow">مطرحك</span><h1>{banner.title}</h1>{banner.subtitle && <p>{banner.subtitle}</p>}{banner.cta_label && banner.cta_url && <a className="primary-button" href={banner.cta_url}>{banner.cta_label}<ArrowLeft size={18}/></a>}</div>
             </article>
           ))}
