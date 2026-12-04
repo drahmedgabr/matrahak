@@ -38,13 +38,13 @@ Route::prefix('admin-api')->middleware('sensitive')->group(function (): void {
     Route::get('/csrf', [AdminAuthController::class, 'csrf']);
     Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1');
 
-    Route::middleware(['auth', 'admin'])->group(function (): void {
+    Route::middleware(['auth', 'admin', 'audit'])->group(function (): void {
         Route::get('/me', [AdminAuthController::class, 'me']);
         Route::post('/logout', [AdminAuthController::class, 'logout']);
         Route::get('/dashboard', [AdminDashboardController::class, 'index']);
     });
 
-    Route::middleware(['auth', 'admin:catalog'])->group(function (): void {
+    Route::middleware(['auth', 'admin:catalog', 'audit'])->group(function (): void {
         Route::get('/brands', [AdminBrandController::class, 'index']);
         Route::post('/brands', [AdminBrandController::class, 'store']);
         Route::patch('/brands/{brand}', [AdminBrandController::class, 'update']);
@@ -66,13 +66,13 @@ Route::prefix('admin-api')->middleware('sensitive')->group(function (): void {
         Route::delete('/products/{product}', [AdminCatalogController::class, 'deleteProduct']);
     });
 
-    Route::middleware(['auth', 'admin:shipping'])->group(function (): void {
+    Route::middleware(['auth', 'admin:shipping', 'audit'])->group(function (): void {
         Route::get('/shipping-zones', [AdminShippingZoneController::class, 'index']);
         Route::post('/shipping-zones', [AdminShippingZoneController::class, 'store']);
         Route::patch('/shipping-zones/{shippingZone}', [AdminShippingZoneController::class, 'update']);
     });
 
-    Route::middleware(['auth', 'admin:storefront'])->group(function (): void {
+    Route::middleware(['auth', 'admin:storefront', 'audit'])->group(function (): void {
         Route::get('/storefront/settings', [AdminStorefrontController::class, 'settings']);
         Route::put('/storefront/settings', [AdminStorefrontController::class, 'updateSettings']);
         Route::get('/storefront/banners', [AdminStorefrontController::class, 'banners']);
@@ -81,7 +81,7 @@ Route::prefix('admin-api')->middleware('sensitive')->group(function (): void {
         Route::delete('/storefront/banners/{banner}', [AdminStorefrontController::class, 'deleteBanner']);
     });
 
-    Route::middleware(['auth', 'admin:orders'])->group(function (): void {
+    Route::middleware(['auth', 'admin:orders', 'audit'])->group(function (): void {
         Route::get('/orders', [AdminOrderController::class, 'index']);
         Route::get('/orders/{order}', [AdminOrderController::class, 'show']);
         Route::patch('/orders/{order}/status', [AdminOrderController::class, 'updateStatus']);
