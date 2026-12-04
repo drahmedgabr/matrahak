@@ -9,9 +9,12 @@ use App\Models\Category;
 use App\Models\InventoryMovement;
 use App\Models\Product;
 use App\Models\ProductVariant;
+use App\Models\ProductImage;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -258,6 +261,53 @@ class AdminCatalogController extends Controller
         });
 
         return response()->json(['message' => 'تم تحديث المتغير والمخزون.']);
+    }
+
+    public function uploadProductImage(Request $request, Product $product): JsonResponse
+    {
+        $data = $request->validate([
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'alt_text' => ['nullable', 'string', 'max:255'],
+            'is_primary' => ['sometimes', 'boolean'],
+        ]);
+
+        $file = $request->file('image');
+        $directory = public_path('uploads/products');
+        File::ensureDirectoryExists($directory);
+        $filename = Str::uuid()->toString().'.'.$file->extension();
+        $file->move($directory, $filename);
+
+        $isPrimary = $data['is_primary'] ?? ! $product->images()->exists();
+        if ($isPrimary) $product->images()->update(['is_primary' => false]);
+
+        $image = $product->images()->create([
+            'path' => url('uploads/products/'.$filename),
+            'alt_text' => $data['alt_text'] ?? $product->name,
+            'sort_order' => (int) $product->images()->max('sort_order') + 1,
+            'is_primary' => $isPrimary,
+        ]);
+
+        return response()->json(['data' => $image], 201);
+    }
+
+    public function deleteProductImage(Product $product, int $image): JsonResponse
+    {
+        $productImage = $product->images()->findOrFail($image);
+        $path = parse_url($productImage->path, PHP_URL_PATH);
+
+        if (is_string($path) && str_starts_with($path, '/uploads/products/')) {
+            File::delete(public_path(ltrim($path, '/')));
+        }
+
+        $wasPrimary = $productImage->is_primary;
+        $productImage->delete();
+
+        if ($wasPrimary) {
+            $nextImage = $product->images()->orderBy('sort_order')->first();
+            $nextImage?->update(['is_primary' => true]);
+        }
+
+        return response()->json(['message' => 'تم حذف الصورة.']);
     }
 
     public function deleteProduct(Product $product): JsonResponse
