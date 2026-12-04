@@ -19,7 +19,8 @@ class CouponCheckoutTest extends TestCase
     {
         [$variant, $zone, $coupon] = $this->fixtures();
 
-        $this->postJson('/api/v1/orders', $this->payload($variant->id, $zone->id, $coupon->code))
+        $this->withHeader('Idempotency-Key', '4db7e4e1-3d7c-4b5e-9a0e-000000000001')
+            ->postJson('/api/v1/orders', $this->payload($variant->id, $zone->id, $coupon->code))
             ->assertCreated()
             ->assertJsonPath('data.subtotal_piastres', 10000)
             ->assertJsonPath('data.discount_piastres', 1500)
@@ -50,10 +51,12 @@ class CouponCheckoutTest extends TestCase
     {
         [$variant, $zone, $coupon] = $this->fixtures(1);
 
-        $this->postJson('/api/v1/orders', $this->payload($variant->id, $zone->id, $coupon->code))
+        $this->withHeader('Idempotency-Key', '4db7e4e1-3d7c-4b5e-9a0e-000000000002')
+            ->postJson('/api/v1/orders', $this->payload($variant->id, $zone->id, $coupon->code))
             ->assertCreated();
 
-        $this->postJson('/api/v1/orders', $this->payload($variant->id, $zone->id, $coupon->code))
+        $this->withHeader('Idempotency-Key', '4db7e4e1-3d7c-4b5e-9a0e-000000000003')
+            ->postJson('/api/v1/orders', $this->payload($variant->id, $zone->id, $coupon->code))
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['coupon_code']);
 
