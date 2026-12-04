@@ -44,11 +44,14 @@ export function ShopPage() {
       <div className="shop-toolbar">
         <label className="search-field">
           <span>بحث عن منتج</span>
-          <input value={search} onChange={(event) => setParams((current) => {
+          <input value={search} onChange={(event) => {
+            const value = event.target.value
+            setParams((current) => {
             const next = new URLSearchParams(current)
-            event.target.value ? next.set('search', event.target.value) : next.delete('search')
+            value ? next.set('search', value) : next.delete('search')
             return next
-          })} placeholder="اكتبي اسم المنتج..." />
+          })
+          }} placeholder="اكتبي اسم المنتج..." />
         </label>
         <div className="shop-categories">
           <button className={!category ? 'filter-chip active' : 'filter-chip'} onClick={() => setParams((current) => { const next = new URLSearchParams(current); next.delete('category'); return next })}>الكل</button>
