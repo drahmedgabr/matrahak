@@ -1,0 +1,288 @@
+<?php
+
+namespace App\\Http\\Controllers\\Admin;
+
+use App\\Http\\Controllers\\Controller;
+use App\\Models\\AttributeValue;
+use App\\Models\\Category;
+use App\\Models\\InventoryMovement;
+use App\\Models\\Product;
+use App\\Models\\ProductImage;
+use App\\Models\\ProductVariant;
+use Illuminate\\Http\\JsonResponse;
+use Illuminate\\Http\\Request;
+use Illuminate\\Support\\Facades\\DB;
+use Illuminate\\Validation\\Rule;
+use Illuminate\\Validation\\ValidationException;
+
+class AdminCatalogController extends Controller
+{
+    public function categories(): JsonResponse
+    {
+        return response()->json(['data' => Category::query()
+            ->withCount('products')
+            ->orderBy('sort_order')
+            ->orderBy('name')
+            ->get()
+            ->map(fn (Category $category): array => [
+                'id' => $category->id,
+                'name' => $category->name,
+                'slug' => $category->slug,
+                'description' => $category->description,
+                'image_path' => $category->image_path,
+                'is_active' => $category->is_active,
+                'sort_order' => $category->sort_order,
+                'products_count' => $category->products_count,
+            ])]);
+    }
+
+    public function storeCategory(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'slug' => ['required', 'string', 'max:180', 'alpha_dash', 'unique:categories,slug'],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'image_path' => ['nullable', 'url', 'max:2048'],
+            'is_active' => ['sometimes', 'boolean'],
+            'sort_order' => ['sometimes', 'integer', 'min:0', 'max:100000'],
+        ]);
+
+        $category = Category::query()->create($data);
+
+        return response()->json(['data' => $category], 201);
+    }
+
+    public function updateCategory(Request $request, Category $category): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['sometimes', 'required', 'string', 'max:150'],
+            'slug' => ['sometimes', 'required', 'string', 'max:180', 'alpha_dash', Rule::unique('categories', 'slug')->ignore($category->id)],
+            'description' => ['nullable', 'string', 'max:5000'],
+            'image_path' => ['nullable', 'url', 'max:2048'],
+            'is_active' => ['sometimes', 'boolean'],
+            'sort_order' => ['sometimes', 'integer', 'min:0', 'max:100000'],
+        ]);
+
+        $category->update($data);
+
+        return response()->json(['data' => $category->fresh()]);
+    }
+
+    public function deleteCategory(Category $category): JsonResponse
+    {
+        $category->delete();
+
+        return response()->json(['message' => 'تم حذف القسم.']);
+    }
+
+    public function products(Request $request): JsonResponse
+    {
+        $filters = $request->validate([
+            'search' => ['sometimes', 'string', 'max:100'],
+            'category_id' => ['sometimes', 'integer', 'exists:categories,id'],
+            'status' => ['sometimes', Rule::in(['draft', 'published', 'archived'])],
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $products = Product::query()
+            ->with(['category:id,name', 'images', 'variants'])
+            ->when(isset($filters['search']), fn ($query) => $query->where(function ($nested) use ($filters): void {
+                $term = trim($filters['search']);
+                $nested->where('name', 'like', '%'.$term.'%')->orWhere('slug', 'like', '%'.$term.'%');
+            }))
+            ->when(isset($filters['category_id']), fn ($query) => $query->where('category_id', $filters['category_id']))
+            ->when(isset($filters['status']), fn ($query) => $query->where('status', $filters['status']))
+            ->latest()
+            ->paginate($filters['per_page'] ?? 20)
+            ->through(fn (Product $product): array => $this->presentProduct($product));
+
+        return response()->json($products);
+    }
+
+    public function storeProduct(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('is_active', true)],
+            'brand_id' => ['nullable', 'integer', Rule::exists('brands', 'id')->where('is_active', true)],
+            'name' => ['required', 'string', 'max:200'],
+            'slug' => ['required', 'string', 'max:220', 'alpha_dash', 'unique:products,slug'],
+            'short_description' => ['nullable', 'string', 'max:500'],
+            'description' => ['nullable', 'string', 'max:20000'],
+            'status' => ['required', Rule::in(['draft', 'published'])],
+            'is_featured' => ['sometimes', 'boolean'],
+            'image_url' => ['nullable', 'url', 'max:2048'],
+            'image_alt' => ['nullable', 'string', 'max:255'],
+            'variants' => ['required', 'array', 'min:1', 'max:50'],
+            'variants.*.sku' => ['required', 'string', 'max:100', 'distinct', 'unique:product_variants,sku'],
+            'variants.*.price_piastres' => ['required', 'integer', 'min:1'],
+            'variants.*.sale_price_piastres' => ['nullable', 'integer', 'min:1'],
+            'variants.*.stock_quantity' => ['required', 'integer', 'min:0', 'max:1000000'],
+            'variants.*.attribute_value_ids' => ['sometimes', 'array', 'max:10'],
+            'variants.*.attribute_value_ids.*' => ['integer', 'distinct', 'exists:attribute_values,id'],
+        ]);
+
+        foreach ($data['variants'] as $variant) {
+            if (($variant['sale_price_piastres'] ?? null) !== null && $variant['sale_price_piastres'] >= $variant['price_piastres']) {
+                throw ValidationException::withMessages(['variants' => ['سعر التخفيض لازم يكون أقل من السعر الأصلي.']]);
+            }
+            $this->assertUniqueAttributeTypes($variant['attribute_value_ids'] ?? []);
+        }
+
+        $product = DB::transaction(function () use ($data): Product {
+            $product = Product::query()->create([
+                'category_id' => $data['category_id'],
+                'brand_id' => $data['brand_id'] ?? null,
+                'name' => $data['name'],
+                'slug' => $data['slug'],
+                'short_description' => $data['short_description'] ?? null,
+                'description' => $data['description'] ?? null,
+                'status' => $data['status'],
+                'is_featured' => $data['is_featured'] ?? false,
+            ]);
+
+            if (! empty($data['image_url'])) {
+                $product->images()->create([
+                    'path' => $data['image_url'],
+                    'alt_text' => $data['image_alt'] ?? $product->name,
+                    'sort_order' => 0,
+                    'is_primary' => true,
+                ]);
+            }
+
+            foreach ($data['variants'] as $variantData) {
+                $variant = $product->variants()->create([
+                    'sku' => $variantData['sku'],
+                    'price_piastres' => $variantData['price_piastres'],
+                    'sale_price_piastres' => $variantData['sale_price_piastres'] ?? null,
+                    'stock_quantity' => $variantData['stock_quantity'],
+                    'is_active' => true,
+                ]);
+
+                $variant->attributeValues()->sync($variantData['attribute_value_ids'] ?? []);
+                if ($variantData['stock_quantity'] > 0) {
+                    InventoryMovement::query()->create([
+                        'product_variant_id' => $variant->id,
+                        'quantity_change' => $variantData['stock_quantity'],
+                        'reason' => 'initial_stock',
+                        'note' => 'Initial stock set during product creation',
+                    ]);
+                }
+            }
+
+            return $product;
+        });
+
+        return response()->json(['data' => $this->presentProduct(
+            $product->load(['category:id,name', 'images', 'variants.attributeValues.attribute'])
+        )], 201);
+    }
+
+    public function updateProduct(Request $request, Product $product): JsonResponse
+    {
+        $data = $request->validate([
+            'category_id' => ['sometimes', 'required', 'integer', Rule::exists('categories', 'id')->where('is_active', true)],
+            'brand_id' => ['nullable', 'integer', Rule::exists('brands', 'id')->where('is_active', true)],
+            'name' => ['sometimes', 'required', 'string', 'max:200'],
+            'slug' => ['sometimes', 'required', 'string', 'max:220', 'alpha_dash', Rule::unique('products', 'slug')->ignore($product->id)],
+            'short_description' => ['nullable', 'string', 'max:500'],
+            'description' => ['nullable', 'string', 'max:20000'],
+            'status' => ['sometimes', 'required', Rule::in(['draft', 'published', 'archived'])],
+            'is_featured' => ['sometimes', 'boolean'],
+        ]);
+
+        $product->update($data);
+
+        return response()->json(['data' => $this->presentProduct(
+            $product->fresh()->load(['category:id,name', 'images', 'variants.attributeValues.attribute'])
+        )]);
+    }
+
+    public function updateVariant(Request $request, ProductVariant $variant): JsonResponse
+    {
+        $data = $request->validate([
+            'sku' => ['sometimes', 'required', 'string', 'max:100', Rule::unique('product_variants', 'sku')->ignore($variant->id)],
+            'price_piastres' => ['sometimes', 'required', 'integer', 'min:1'],
+            'sale_price_piastres' => ['nullable', 'integer', 'min:1'],
+            'stock_quantity' => ['sometimes', 'required', 'integer', 'min:0', 'max:1000000'],
+            'is_active' => ['sometimes', 'boolean'],
+            'attribute_value_ids' => ['sometimes', 'array', 'max:10'],
+            'attribute_value_ids.*' => ['integer', 'distinct', 'exists:attribute_values,id'],
+        ]);
+
+        if (array_key_exists('sale_price_piastres', $data)) {
+            $price = $data['price_piastres'] ?? $variant->price_piastres;
+            if ($data['sale_price_piastres'] !== null && $data['sale_price_piastres'] >= $price) {
+                throw ValidationException::withMessages(['sale_price_piastres' => ['سعر التخفيض لازم يكون أقل من السعر الأصلي.']]);
+            }
+        }
+        if (array_key_exists('attribute_value_ids', $data)) {
+            $this->assertUniqueAttributeTypes($data['attribute_value_ids']);
+        }
+
+        DB::transaction(function () use ($data, $variant): void {
+            $locked = ProductVariant::query()->lockForUpdate()->findOrFail($variant->id);
+            $oldStock = $locked->stock_quantity;
+            $attributeIds = $data['attribute_value_ids'] ?? null;
+            unset($data['attribute_value_ids']);
+
+            $locked->update($data);
+            if ($attributeIds !== null) $locked->attributeValues()->sync($attributeIds);
+
+            if (array_key_exists('stock_quantity', $data) && $data['stock_quantity'] !== $oldStock) {
+                InventoryMovement::query()->create([
+                    'product_variant_id' => $locked->id,
+                    'quantity_change' => $data['stock_quantity'] - $oldStock,
+                    'reason' => 'admin_adjustment',
+                    'note' => 'Stock adjusted by admin',
+                ]);
+            }
+        });
+
+        return response()->json(['message' => 'تم تحديث المتغير والمخزون.']);
+    }
+
+    public function deleteProduct(Product $product): JsonResponse
+    {
+        $product->delete();
+
+        return response()->json(['message' => 'تم إخفاء المنتج وحفظ سجل الطلبات المرتبط به.']);
+    }
+
+    private function assertUniqueAttributeTypes(array $valueIds): void
+    {
+        if ($valueIds === []) return;
+
+        $attributeIds = AttributeValue::query()->whereIn('id', $valueIds)->pluck('attribute_id');
+        if ($attributeIds->count() !== $attributeIds->unique()->count()) {
+            throw ValidationException::withMessages([
+                'variants' => ['اختاري قيمة واحدة فقط من كل نوع خاصية لكل متغير.'],
+            ]);
+        }
+    }
+
+    private function presentProduct(Product $product): array
+    {
+        return [
+            'id' => $product->id,
+            'name' => $product->name,
+            'slug' => $product->slug,
+            'status' => $product->status,
+            'is_featured' => $product->is_featured,
+            'is_demo' => $product->is_demo,
+            'category' => $product->category,
+            'image_url' => $product->images->firstWhere('is_primary', true)?->path ?? $product->images->first()?->path,
+            'variants' => $product->variants->map(fn (ProductVariant $variant): array => [
+                'id' => $variant->id,
+                'sku' => $variant->sku,
+                'price_piastres' => $variant->price_piastres,
+                'sale_price_piastres' => $variant->sale_price_piastres,
+                'stock_quantity' => $variant->stock_quantity,
+                'is_active' => $variant->is_active,
+                'attributes' => $variant->attributeValues->map(fn ($value): array => [
+                    'attribute' => $value->attribute?->name,
+                    'value' => $value->value,
+                ]),
+            ]),
+        ];
+    }
+}
