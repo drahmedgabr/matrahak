@@ -4,14 +4,113 @@ namespace Tests\Feature;
 
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use DateTimeInterface;
 use Tests\TestCase;
 
 class ProductImageUploadSecurityTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('wasabi');
+        Storage::disk('wasabi')->buildTemporaryUrlsUsing(
+            fn (string $path, DateTimeInterface $expiration): string => 'https://wasabi.test/'.$path.'?expires='.$expiration->getTimestamp()
+        );
+    }
+
+    public function test_catalog_admin_can_upload_a_private_product_image_and_receive_a_four_hour_url(): void
+    {
+        [$product] = $this->productFixture();
+        $admin = $this->user('upload-valid-admin@example.test', 'super_admin');
+
+        $response = $this->actingAs($admin)
+            ->postJson('/admin-api/products/'.$product->id.'/images', [
+                'image' => UploadedFile::fake()->image('shirt.jpg')->size(120),
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.is_primary', true);
+
+        $image = ProductImage::query()->firstOrFail();
+        $this->assertSame('wasabi', $image->storage_disk);
+        $this->assertStringStartsWith('products/', $image->path);
+        Storage::disk('wasabi')->assertExists($image->path);
+
+        parse_str((string) parse_url($response->json('data.url'), PHP_URL_QUERY), $query);
+        $this->assertSame(now()->addMinutes(240)->timestamp, (int) ($query['expires'] ?? 0));
+
+        $this->getJson('/api/v1/products/'.$product->slug)
+            ->assertOk()
+            ->assertJsonPath('data.image_url', $response->json('data.url'));
+    }
+
+    public function test_product_image_upload_rejects_files_over_five_megabytes(): void
+    {
+        [$product] = $this->productFixture();
+        $admin = $this->user('upload-size-admin@example.test', 'super_admin');
+
+        $this->actingAs($admin)
+            ->postJson('/admin-api/products/'.$product->id.'/images', [
+                'image' => UploadedFile::fake()->image('large.jpg')->size(5121),
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('image');
+
+        $this->assertDatabaseCount('product_images', 0);
+        Storage::disk('wasabi')->assertDirectoryEmpty('products');
+    }
+
+    public function test_replacing_the_primary_image_keeps_the_previous_image_in_the_gallery(): void
+    {
+        [$product] = $this->productFixture();
+        $admin = $this->user('upload-replace-admin@example.test', 'super_admin');
+
+        $this->actingAs($admin)->postJson('/admin-api/products/'.$product->id.'/images', [
+            'image' => UploadedFile::fake()->image('first.jpg'),
+        ])->assertCreated();
+
+        $first = ProductImage::query()->firstOrFail();
+
+        $this->actingAs($admin)->postJson('/admin-api/products/'.$product->id.'/images', [
+            'image' => UploadedFile::fake()->image('second.jpg'),
+            'is_primary' => true,
+        ])->assertCreated();
+
+        $this->assertFalse($first->fresh()->is_primary);
+        $this->assertSame(2, ProductImage::query()->count());
+        $this->assertSame(1, ProductImage::query()->where('is_primary', true)->count());
+    }
+
+    public function test_deleting_a_wasabi_primary_image_removes_object_and_promotes_next_image(): void
+    {
+        [$product] = $this->productFixture();
+        $admin = $this->user('upload-delete-admin@example.test', 'super_admin');
+
+        $this->actingAs($admin)->postJson('/admin-api/products/'.$product->id.'/images', [
+            'image' => UploadedFile::fake()->image('first.jpg'),
+        ])->assertCreated();
+        $first = ProductImage::query()->firstOrFail();
+
+        $this->actingAs($admin)->postJson('/admin-api/products/'.$product->id.'/images', [
+            'image' => UploadedFile::fake()->image('second.jpg'),
+        ])->assertCreated();
+        $second = ProductImage::query()->whereKeyNot($first->id)->firstOrFail();
+
+        $this->actingAs($admin)
+            ->deleteJson('/admin-api/products/'.$product->id.'/images/'.$first->id)
+            ->assertOk();
+
+        Storage::disk('wasabi')->assertMissing($first->path);
+        $this->assertDatabaseMissing('product_images', ['id' => $first->id]);
+        $this->assertTrue($second->fresh()->is_primary);
+    }
 
     public function test_guest_cannot_upload_product_images(): void
     {
