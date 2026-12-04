@@ -130,7 +130,7 @@ test('customer can browse, add to cart, submit a guest order, and track it', asy
   await page.getByLabel('رقم الموبايل').fill('01012345678')
   await page.getByRole('button', { name: 'عرض حالة الطلب' }).click()
   await expect(page.getByRole('heading', { name: orderNumber })).toBeVisible()
-  await expect(page.getByText('في انتظار التأكيد')).toBeVisible()
+  await expect(page.locator('.tracked-order-header .admin-status')).toHaveText('في انتظار التأكيد')
 
   await page.getByLabel('رقم الموبايل').fill('01000000000')
   await page.getByRole('button', { name: 'عرض حالة الطلب' }).click()
@@ -234,5 +234,5 @@ test('admin can sign in, inspect an order, and confirm it', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'تفاصيل MH-ADMIN12345' })).toBeVisible()
   await page.getByLabel('تحديث الحالة').selectOption('confirmed')
   await page.getByRole('button', { name: 'حفظ الحالة' }).click()
-  await expect(page.getByText('تم التأكيد')).toBeVisible()
+  await expect(page.locator('.admin-table tbody tr .admin-status')).toHaveText('تم التأكيد')
 })
