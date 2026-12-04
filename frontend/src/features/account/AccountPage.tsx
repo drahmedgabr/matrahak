@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { KeyRound, LogIn, LogOut, UserRound, UserPlus } from 'lucide-react'
+import { KeyRound, LogIn, LogOut, UserRound, UserPlus, Package, ChevronDown } from 'lucide-react'
 
 type Customer = { id: number; name: string; email: string }
 type Mode = 'login' | 'register' | 'forgot' | 'reset'
@@ -8,6 +8,105 @@ type Mode = 'login' | 'register' | 'forgot' | 'reset'
 function firstError(payload: any): string {
   const fieldError = payload?.errors ? Object.values(payload.errors).flat()[0] : null
   return fieldError || payload?.message || 'حصلت مشكلة. حاولي تاني.'
+}
+
+type CustomerOrder = { order_number: string; status: string; total_piastres: number; created_at: string; items_count: number }
+type OrderDetails = CustomerOrder & { items: Array<{ product_name: string; variant_sku: string | null; variant_attributes: Array<{ attribute: string; value: string }>; quantity: number; unit_price_piastres: number; line_total_piastres: number }>; status_history: Array<{ from_status: string | null; to_status: string; created_at: string }> }
+
+const orderStatusLabels: Record<string, string> = {
+  pending_confirmation: 'في انتظار التأكيد',
+  confirmed: 'تم التأكيد',
+  preparing: 'جاري التحضير',
+  out_for_delivery: 'جاري التوصيل',
+  delivered: 'تم التوصيل',
+  cancelled: 'ملغي',
+}
+const money = (piastres: number) => new Intl.NumberFormat('ar-EG', { style: 'currency', currency: 'EGP', maximumFractionDigits: 2 }).format(piastres / 100)
+
+function CustomerOrderHistory({ csrf }: { csrf: string }) {
+  const [orders, setOrders] = useState<CustomerOrder[]>([])
+  const [selected, setSelected] = useState<OrderDetails | null>(null)
+  const [orderNumber, setOrderNumber] = useState('')
+  const [phone, setPhone] = useState('')
+  const [loadingOrders, setLoadingOrders] = useState(true)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+
+  const loadOrders = useCallback(async () => {
+    const response = await fetch('/account-api/orders', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+    const payload = await response.json().catch(() => null)
+    if (!response.ok) throw new Error(firstError(payload))
+    setOrders(payload?.data ?? [])
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    fetch('/account-api/orders', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      .then(async response => {
+        const payload = await response.json().catch(() => null)
+        if (!response.ok) throw new Error(firstError(payload))
+        if (active) setOrders(payload?.data ?? [])
+      })
+      .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'تعذر تحميل الطلبات.') })
+      .finally(() => { if (active) setLoadingOrders(false) })
+    return () => { active = false }
+  }, [])
+
+  async function openOrder(number: string) {
+    setBusy(true); setError(''); setSelected(null)
+    try {
+      const response = await fetch('/account-api/orders/' + encodeURIComponent(number), { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+      const payload = await response.json().catch(() => null)
+      if (!response.ok) throw new Error(firstError(payload))
+      setSelected(payload.data)
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'تعذر تحميل تفاصيل الطلب.') }
+    finally { setBusy(false) }
+  }
+
+  async function claimOrder(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault(); setBusy(true); setError(''); setNotice('')
+    try {
+      const response = await fetch('/account-api/orders/claim', {
+        method: 'POST', credentials: 'same-origin',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json', ...(csrf ? { 'X-CSRF-TOKEN': csrf } : {}) },
+        body: JSON.stringify({ order_number: orderNumber.trim(), phone: phone.trim() }),
+      })
+      const payload = await response.json().catch(() => null)
+      if (!response.ok) throw new Error(firstError(payload))
+      setNotice(payload.message); setOrderNumber(''); setPhone(''); await loadOrders()
+    } catch (reason) { setError(reason instanceof Error ? reason.message : 'تعذر ربط الطلب بالحساب.') }
+    finally { setBusy(false) }
+  }
+
+  return <section className="account-orders" dir="rtl">
+    <div className="account-orders-heading"><span className="account-icon"><Package size={21} /></span><div><h2>طلباتي</h2><p>تابعي حالة طلباتك وتفاصيل كل طلب من هنا.</p></div></div>
+    {error && <p className="account-error" role="alert">{error}</p>}
+    {notice && <p className="account-notice" role="status">{notice}</p>}
+    {loadingOrders ? <p className="account-loading">بنحمّل طلباتك...</p> : orders.length === 0
+      ? <div className="account-orders-empty"><Package size={27} /><strong>لسه مفيش طلبات مرتبطة بحسابك</strong><span>لو طلبتي قبل كده كزائرة، اربطي الطلب بحسابك باستخدام رقم الطلب ورقم الموبايل المسجل في الطلب.</span></div>
+      : <div className="account-order-list">{orders.map(order => <article className="account-order" key={order.order_number}>
+        <div><strong>{order.order_number}</strong><small>{new Date(order.created_at).toLocaleDateString('ar-EG')}</small></div>
+        <div><span className={'order-status order-status-' + order.status}>{orderStatusLabels[order.status] ?? order.status}</span><small>{order.items_count} منتج</small></div>
+        <strong>{money(order.total_piastres)}</strong>
+        <button type="button" className="account-secondary-button" onClick={() => void openOrder(order.order_number)} disabled={busy}>التفاصيل <ChevronDown size={15} /></button>
+      </article>)}</div>}
+    {selected && <div className="account-order-details">
+      <div className="account-orders-heading"><h3>تفاصيل الطلب {selected.order_number}</h3><button className="account-secondary-button" onClick={() => setSelected(null)}>إغلاق</button></div>
+      <p>الحالة الحالية: <strong>{orderStatusLabels[selected.status] ?? selected.status}</strong></p>
+      {selected.items.map((item, index) => <div className="account-order-line" key={index}><div><strong>{item.product_name}</strong><small>{item.variant_attributes?.map(a => a.attribute + ': ' + a.value).join(' · ')}</small><small>الكمية: {item.quantity}</small></div><strong>{money(item.line_total_piastres)}</strong></div>)}
+      <div className="account-order-totals"><span>الإجمالي قبل الشحن</span><strong>{money(selected.subtotal_piastres)}</strong><span>الشحن</span><strong>{money(selected.shipping_piastres)}</strong><span>الخصم</span><strong>{money(selected.discount_piastres)}</strong><span>الإجمالي النهائي</span><strong>{money(selected.total_piastres)}</strong></div>
+      <h4>تحديثات حالة الطلب</h4>
+      <ol className="account-order-timeline">{selected.status_history.map((entry, index) => <li key={index}><strong>{orderStatusLabels[entry.to_status] ?? entry.to_status}</strong><small>{new Date(entry.created_at).toLocaleString('ar-EG')}</small></li>)}</ol>
+    </div>}
+    <form className="account-claim-form" onSubmit={claimOrder}>
+      <h3>اربط طلب قديم بحسابك</h3>
+      <p>اكتبي رقم الطلب ورقم الموبايل اللي استخدمتيه وقت الشراء.</p>
+      <label>رقم الطلب<input value={orderNumber} onChange={event => setOrderNumber(event.target.value)} required maxLength={32} dir="ltr" /></label>
+      <label>رقم الموبايل<input value={phone} onChange={event => setPhone(event.target.value)} required minLength={8} maxLength={30} dir="ltr" /></label>
+      <button className="primary-button" disabled={busy}>{busy ? 'لحظة واحدة...' : 'ربط الطلب بالحساب'}</button>
+    </form>
+  </section>
 }
 
 export function AccountPage() {
@@ -156,7 +255,7 @@ export function AccountPage() {
         </div>
         {notice && <p className="account-notice" role="status">{notice}</p>}
         {error && <p className="account-error" role="alert">{error}</p>}
-        <div className="account-actions">
+        <CustomerOrderHistory csrf={csrf} />\n        <div className="account-actions">
           <Link className="primary-button" to="/shop">ابدئي التسوق</Link>
           <button className="account-secondary-button" onClick={() => void logout()} disabled={busy}><LogOut size={16} /> تسجيل الخروج</button>
         </div>
