@@ -72,7 +72,7 @@ export function HomePage() {
           {banners.slice(0, 3).map((banner) => (
             <article className="home-banner-slide" key={banner.id}>
               <img src={banner.image_url} alt={banner.image_alt ?? banner.title} />
-              <div className="home-banner-copy"><span className="eyebrow">مطرحك</span><h1>{banner.title}</h1>{banner.subtitle && <p>{banner.subtitle}</p>}{banner.cta_label && banner.cta_url && <Link className="primary-button" to={banner.cta_url}>{banner.cta_label}<ArrowLeft size={18}/></Link>}</div>
+              <div className="home-banner-copy"><span className="eyebrow">مطرحك</span><h1>{banner.title}</h1>{banner.subtitle && <p>{banner.subtitle}</p>}{banner.cta_label && banner.cta_url && <a className="primary-button" href={banner.cta_url}>{banner.cta_label}<ArrowLeft size={18}/></a>}</div>
             </article>
           ))}
         </section>
