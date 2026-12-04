@@ -3,7 +3,7 @@
 namespace App\\Http\\Controllers\\Admin;
 
 use App\\Http\\Controllers\\Controller;
-use App\\Models\\Order;
+use App\\Models\\InventoryMovement;\nuse App\\Models\\Order;\nuse App\\Models\\ProductVariant;
 use App\\Models\\OrderStatusHistory;
 use Illuminate\\Http\\JsonResponse;
 use Illuminate\\Http\\Request;
@@ -101,6 +101,23 @@ class AdminOrderController extends Controller
             }
 
             if ($next === $lockedOrder->status) return;
+
+            if ($next === 'cancelled') {
+                foreach ($lockedOrder->items()->whereNotNull('product_variant_id')->get() as $item) {
+                    $variant = ProductVariant::query()->whereKey($item->product_variant_id)->lockForUpdate()->first();
+                    if (! $variant) continue;
+
+                    $variant->increment('stock_quantity', $item->quantity);
+                    InventoryMovement::query()->create([
+                        'product_variant_id' => $variant->id,
+                        'quantity_change' => $item->quantity,
+                        'reason' => 'order_cancelled',
+                        'reference_type' => Order::class,
+                        'reference_id' => $lockedOrder->id,
+                        'note' => 'Stock released for cancelled '.$lockedOrder->order_number,
+                    ]);
+                }
+            }
 
             OrderStatusHistory::query()->create([
                 'order_id' => $lockedOrder->id,
