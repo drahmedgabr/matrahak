@@ -26,9 +26,9 @@ Before the first production release, complete and record each item below:
 - [ ] Confirm the domain document root can point to the frontend static build, or agree on a reviewed public-only deployment layout.
 - [ ] Confirm same-origin routing sends `/api/v1/*` and `/admin-api/*` to Laravel's `backend/public/index.php`, while all other storefront paths fall back to the frontend `index.html`. Do not deploy until route precedence and rewrites have been tested.
 - [ ] Confirm HTTPS, secure session cookies, upload limits, writable Laravel runtime directories, and the uploads protection rules under the actual LiteSpeed/Apache configuration.
-- [ ] Configure the private Wasabi bucket region/endpoint, bucket name, and least-privilege access key/secret in backend-only environment variables. Keep all credentials out of frontend/Vite configuration.
-- [ ] Verify the Wasabi bucket remains private and test Laravel-generated pre-signed GET URLs with the configured 240-minute (4-hour) default lifetime.
-- [ ] Verify upload, replacement, deletion, failed-operation handling, browser CORS for image GETs, and expiry/refresh behavior against the real Wasabi bucket before launch.
+- [ ] Configure `WASABI_ACCESS_KEY_ID`, `WASABI_SECRET_ACCESS_KEY`, `WASABI_DEFAULT_REGION`, `WASABI_BUCKET`, and `WASABI_ENDPOINT` in backend-only environment variables. Keep all credentials out of frontend/Vite configuration.
+- [ ] Verify the Wasabi bucket remains private and test Laravel-generated pre-signed GET URLs with `WASABI_URL_EXPIRATION_MINUTES=240` (4 hours).
+- [ ] Verify upload, primary-image replacement, deletion, failed-operation handling, browser CORS for image GETs, and expiry/refresh behavior against the real Wasabi bucket before launch.
 - [ ] Configure a working SMTP mailbox, sender address, and public HTTPS `FRONTEND_URL`; send and receive a real password-reset email before enabling customer account recovery. The example `MAIL_MAILER=log` is development-only.
 - [x] Commit `frontend/package-lock.json` and `backend/composer.lock`; CI verifies installs from these lockfiles. Keep them in sync with dependency manifest changes.
 - [ ] Back up the production database before migrations; run migrations intentionally, create the first admin interactively, then verify public health, catalog, checkout, tracking, login, image upload, and role restrictions.
