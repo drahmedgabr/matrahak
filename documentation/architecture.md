@@ -1,6 +1,6 @@
 # MATRAHAK — Architecture & Implementation Plan
 
-**Status:** Phase 1 — Analysis and Architecture  
+**Status:** Phase 2 — Foundation  
 **Target repository:** `drahmedgabr/matrahak`  
 **Default branch:** `main`  
 **Last updated:** 2026-12-04
@@ -20,7 +20,13 @@ Non-negotiable constraints:
 - No newsletter subscription section.
 - Do not commit secrets, real customer data, generated dependencies, or production credentials.
 
-## 2. Repository layout
+## 2. Confirmed runtime and framework baseline
+
+The supplied hosting PHP information reports PHP **8.5.13**. Laravel's official release policy lists Laravel 13 as supporting PHP 8.3–8.5, so the backend baseline is now Laravel **13.x** with PHP **^8.3**. The framework dependency is constrained to `^13.17`; PHPUnit is constrained to `^12.5.12`.
+
+This confirms framework/PHP version compatibility at the published support-policy level. It does **not** prove that Composer is available in the hosting account, that the CLI PHP binary matches the web PHP version, or that dependency installation and runtime tests have succeeded. Those remain deployment checks.
+
+## 3. Repository layout
 
 Use a monorepo with separate deployable applications:
 
@@ -53,7 +59,7 @@ matrahak/
 
 The tree is a target structure, not a reason to add empty placeholder files everywhere. Add each application and module when its implementation begins. Laravel's `public/` directory is the API web entry point; never expose the Laravel project root.
 
-## 3. Application architecture
+## 4. Application architecture
 
 ### Frontend
 
@@ -77,7 +83,7 @@ Suggested route groups:
 
 ### Backend
 
-Use Laravel as a versioned REST API. Keep responsibilities separated pragmatically:
+Use Laravel 13 as a versioned REST API. Keep responsibilities separated pragmatically:
 
 - Controllers: HTTP concerns, request/response mapping.
 - Form Requests: input validation and authorization entry checks.
@@ -89,7 +95,7 @@ Use Laravel as a versioned REST API. Keep responsibilities separated pragmatical
 
 All money, discount, coupon, shipping, availability, and order total decisions are recalculated by the backend. Client-submitted totals are never trusted.
 
-## 4. Core data model
+## 5. Core data model
 
 Initial relational entities (trim or extend only when a real feature requires it):
 
@@ -124,7 +130,7 @@ Important constraints:
 - Store monetary values consistently as integer piastres or fixed-precision database decimals and convert only for display.
 - Keep customer address/contact snapshots on the order to preserve the placed order details.
 
-## 5. API surface (initial proposal)
+## 6. API surface (initial proposal)
 
 Prefix: `/api/v1`. Return consistent JSON errors and validation details. Paginate catalog and admin collections.
 
@@ -143,7 +149,7 @@ Prefix: `/api/v1`. Return consistent JSON errors and validation details. Paginat
 
 Public order tracking must not return personal data until the order number and associated phone have been verified. Avoid enumerable sequential identifiers and apply rate limits to verification endpoints.
 
-## 6. Order lifecycle and inventory rules
+## 7. Order lifecycle and inventory rules
 
 Statuses:
 
@@ -169,7 +175,7 @@ Checkout transaction outline:
 
 Any failure rolls back the entire transaction. Idempotency protection should prevent accidental duplicate order submissions.
 
-## 7. Authentication and authorization
+## 8. Authentication and authorization
 
 - Customer authentication uses Laravel-supported session/token mechanisms selected according to the final same-domain/subdomain deployment.
 - Admin access is separate at the authorization layer, not merely hidden in the frontend.
@@ -179,7 +185,7 @@ Any failure rolls back the entire transaction. Idempotency protection should pre
 - Rate-limit login, password reset, coupon validation, and public order tracking.
 - Hash passwords using Laravel's configured secure hasher. Never log passwords, tokens, or full payment/customer secrets.
 
-## 8. cPanel deployment model
+## 9. cPanel deployment model
 
 Target layout (actual account home path is deployment-specific):
 
@@ -205,9 +211,9 @@ Before deployment, verify from cPanel/SSH availability:
 - Whether cron is available for Laravel scheduler tasks.
 - HTTPS and environment variable handling.
 
-Build the frontend in a Node-capable development/CI environment and upload only static build output. No Node server is needed in production. Configure Laravel production environment, run migrations deliberately with backups, set storage permissions, disable debug, and verify API rewrites. Exact PHP/Laravel versions will be selected only after host compatibility is confirmed.
+The supplied web PHP information reports PHP 8.5.13 and lists the core extensions expected by Laravel. The PHP information page does not establish Composer availability or CLI PHP parity; verify both from cPanel Terminal before dependency installation. Build the frontend in a Node-capable development/CI environment and upload only static build output. No Node server is needed in production. Configure Laravel production environment, run migrations deliberately with backups, set storage permissions, disable debug, and verify API rewrites.
 
-## 9. Security, performance, and quality gates
+## 10. Security, performance, and quality gates
 
 - Validate all data on the backend; use parameterized ORM queries and explicit API resources.
 - CSRF/CORS/cookie configuration must match the chosen deployment topology.
@@ -218,9 +224,9 @@ Build the frontend in a Node-capable development/CI environment and upload only 
 - Add tests for guest checkout, order ownership, admin RBAC, server-calculated totals, coupons, stock concurrency/cancellation, and order status history.
 - Review against OWASP Top 10; do not describe the system as completely secure based only on implementing controls.
 
-## 10. Delivery phases
+## 11. Delivery phases
 
-1. **Analysis & Architecture** — this document; confirm deployment and business-rule decisions.
+1. **Analysis & Architecture** — initial architecture and hosting/business-rule decisions.
 2. **Foundation** — create Vite/React/TypeScript frontend, Laravel API, environment examples, routing, API client, database connection, and UI foundation.
 3. **Storefront** — dynamic homepage, navigation, catalog, categories, search, filters, product details.
 4. **Shopping & Checkout** — cart, wishlist, guest checkout, shipping, coupons, order creation and tracking.
@@ -228,7 +234,7 @@ Build the frontend in a Node-capable development/CI environment and upload only 
 6. **Security & QA** — authorization, automated tests, edge cases, mobile/desktop end-to-end review.
 7. **Optimization & Deployment** — production build, cPanel deployment, backups, operational documentation.
 
-## 11. Decisions to confirm before production implementation
+## 12. Decisions to confirm before production implementation
 
 The following are not specified sufficiently to hard-code safely:
 
@@ -242,6 +248,6 @@ The following are not specified sufficiently to hard-code safely:
 
 Until confirmed, use environment/configuration and admin-managed records rather than inventing business values.
 
-## 12. Definition of done
+## 13. Definition of done
 
 A phase is complete only when its code is committed, documented, and verified with relevant tests or a clearly recorded reason tests could not run. No fake buttons, hardcoded catalog as production data, client-trusted pricing, exposed secrets, or claims of unverified deployment/security.
