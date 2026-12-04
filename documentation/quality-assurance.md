@@ -5,8 +5,8 @@
 The GitHub Actions workflow for commit `ade803ce430349ac2060951cd5216d421ef27e08` completed successfully:
 
 - Backend PHP syntax checks: passed.
-- Laravel feature suite on SQLite: **71 tests passed, 317 assertions**.
-- The same Laravel feature suite on **MySQL 8.4 / InnoDB**: **71 tests passed, 317 assertions**.
+- Laravel feature suite on SQLite: **71 tests passed, 1 MySQL-only concurrency test skipped, 317 assertions**.
+- Laravel feature suite on **MySQL 8.4 / InnoDB**: **72 tests passed, 320 assertions**, including the simultaneous checkout/overselling test.
 - Frontend TypeScript check and Vite production build: passed.
 - Playwright browser E2E: **4 tests passed** across desktop Chromium and mobile Chromium (customer checkout with coupon validation/order tracking and admin order confirmation).
 - CI run: https://github.com/drahmedgabr/matrahak/actions/runs/47335851973
@@ -22,7 +22,8 @@ The backend suite now runs against both in-memory SQLite and MySQL 8.4/InnoDB in
 - Catalog filtering and sorting, wishlist authorization, public/private storefront settings, and endpoint rate limits.
 - Private product-image upload lifecycle using Laravel storage fakes, MIME/size validation, failure handling, legacy deletion traversal protection, and temporary URL expiry configuration.
 - Baseline HTTP security headers.
-- Simultaneous MySQL/InnoDB checkout race: two independent PHP processes compete for the last unit; exactly one order succeeds and inventory does not become negative.\n- Browser-level smoke journeys with mocked API responses; these verify UI flows and request payloads but do not replace live backend integration tests.
+- Simultaneous MySQL/InnoDB checkout race: two independent PHP processes compete for the last unit; exactly one order succeeds and inventory does not become negative.
+- Browser-level smoke journeys with mocked API responses; these verify UI flows and request payloads but do not replace live backend integration tests.
 
 ## Release blockers / verification still required
 
