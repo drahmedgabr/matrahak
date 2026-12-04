@@ -14,11 +14,11 @@ Arabic-first e-commerce platform for children's clothing and related products in
 - [~] Phase 2 — Foundation (Laravel 13 / PHP 8.3–8.5 baseline, catalog and order schema, catalog and guest-order APIs, optional demo catalog committed; runtime verification pending)
 - [~] Phase 3 — Storefront (home, searchable shop, product details, persistent cart, and guest checkout and public order tracking UI committed)
 - [~] Phase 4 — Cart and Checkout (persistent cart, guest order submission, stock reservation, shipping zone selection, server-side delivery fee calculation, coupon validation and discount application, confirmation state, and public order tracking implemented)
-- [~] Phase 5 — Admin Dashboard (session-based admin login, role-guarded order and catalog management, dashboard KPIs, variant stock adjustments, current local product image upload/delete implementation; migration to Wasabi private storage with 4-hour signed URLs is accepted and pending, shipping zone and fee management, server-calculated checkout delivery, coupon administration and redemption, and status history implemented)
+- [~] Phase 5 — Admin Dashboard (session-based admin login, role-guarded order and catalog management, dashboard KPIs, variant stock adjustments, private Wasabi product image uploads with 4-hour signed URLs, primary-image replacement, gallery deletion, and legacy image compatibility implemented; real Wasabi smoke test pending, shipping zone and fee management, server-calculated checkout delivery, coupon administration and redemption, and status history implemented)
 - [~] Phase 6 — Security and Testing (62 backend tests / 268 assertions pass without PHPUnit warnings; frontend production build passes; customer/admin authorization, upload validation, product-image path-traversal, and public endpoint rate-limit regression tests are covered; full OWASP and end-to-end review remains pending)
 - [~] Phase 7 — Optimization and Deployment (vendor chunking, lazy banner loading, homepage query caching, reproducible dependency lockfiles, indexed sargable admin order date filtering, and batched coupon preview variant loading implemented; hosting preflight, deployment, backup and production smoke tests remain pending)
 
-See [the architecture and implementation plan](documentation/architecture.md) and the [Wasabi private image storage decision](documentation/wasabi-private-storage.md).
+See [the architecture and implementation plan](documentation/architecture.md), [API documentation](documentation/api.md), and [Wasabi private image storage](documentation/wasabi-private-storage.md).
 
 ## Local development
 
