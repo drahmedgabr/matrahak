@@ -9,6 +9,7 @@ import { CheckoutPage } from './features/cart/CheckoutPage'
 import { AdminPage } from './features/admin/AdminPage'
 import { TrackOrderPage } from './features/orders/TrackOrderPage'
 import { AccountPage } from './features/account/AccountPage'
+import { WishlistPage } from './features/wishlist/WishlistPage'
 
 export const router = createBrowserRouter([
   { path: '/admin', element: <AdminPage /> },
@@ -23,6 +24,7 @@ export const router = createBrowserRouter([
       { path: '/checkout', element: <CheckoutPage /> },
       { path: '/track-order', element: <TrackOrderPage /> },
       { path: '/account', element: <AccountPage /> },
+      { path: '/wishlist', element: <WishlistPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },
