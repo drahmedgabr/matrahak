@@ -134,7 +134,7 @@ export function HomePage() {
                   {product.short_description && <p>{product.short_description}</p>}
                   <strong>{product.price_from_piastres !== null ? formatPrice(product.price_from_piastres) : 'السعر قريبًا'}</strong>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
         )}
