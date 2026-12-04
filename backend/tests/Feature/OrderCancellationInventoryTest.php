@@ -40,7 +40,8 @@ class OrderCancellationInventoryTest extends TestCase
             'usage_count' => 0, 'is_active' => true,
         ]);
 
-        $response = $this->postJson('/api/v1/orders', [
+        $response = $this->withHeader('Idempotency-Key', '6db7e4e1-3d7c-4b5e-9a0e-000000000001')
+            ->postJson('/api/v1/orders', [
             'customer' => ['name' => 'Test Customer', 'phone' => '01000000000', 'address' => 'Test street'],
             'shipping_zone_id' => $zone->id,
             'coupon_code' => $coupon->code,
