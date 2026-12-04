@@ -2,12 +2,13 @@
 
 ## Latest automated verification
 
-The GitHub Actions workflow for commit `7a341c6e55af42dc55356dd45665bbc22bda4ab6` completed successfully:
+The GitHub Actions workflow for commit `b095111bd6fb81bb85b69cf18f81208b2bcb5b7d` completed successfully:
 
 - Backend PHP syntax checks: passed.
 - Laravel feature suite: **71 tests passed, 317 assertions**.
 - Frontend TypeScript check and Vite production build: passed.
-- CI run: https://github.com/drahmedgabr/matrahak/actions/runs/47308772283
+- Playwright browser E2E: **4 tests passed** across desktop Chromium and mobile Chromium (customer checkout/order tracking and admin order confirmation).
+- CI run: https://github.com/drahmedgabr/matrahak/actions/runs/47309767813
 
 The automated backend suite runs against an in-memory SQLite database. It does not prove behavior under the production MySQL/InnoDB engine or establish that the Namecheap hosting environment is compatible.
 
@@ -20,10 +21,11 @@ The automated backend suite runs against an in-memory SQLite database. It does n
 - Catalog filtering and sorting, wishlist authorization, public/private storefront settings, and endpoint rate limits.
 - Private product-image upload lifecycle using Laravel storage fakes, MIME/size validation, failure handling, legacy deletion traversal protection, and temporary URL expiry configuration.
 - Baseline HTTP security headers.
+- Browser-level smoke journeys with mocked API responses; these verify UI flows and request payloads but do not replace live backend integration tests.
 
 ## Release blockers / verification still required
 
-- [ ] Complete a browser-based end-to-end customer and admin journey on mobile and desktop. The repository currently has no dedicated frontend browser E2E suite.
+- [ ] Extend browser E2E coverage for customer registration/login, wishlist, coupon application, validation/error paths, and additional admin roles. Current Playwright coverage exercises guest checkout/order tracking and customer-support order confirmation on desktop and mobile using mocked APIs.
 - [ ] Run database migrations and checkout/inventory smoke tests against the actual MySQL/InnoDB version used by hosting. Concurrency/overselling behavior must be verified against MySQL, not inferred from SQLite tests.
 - [ ] Verify real Wasabi credentials, private bucket access, signed GET URL behavior, upload, replace, delete, failure handling, and expiry/refresh against a non-production bucket.
 - [ ] Verify production SMTP delivery for password reset.
