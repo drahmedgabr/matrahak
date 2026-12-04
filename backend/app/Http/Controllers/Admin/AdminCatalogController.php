@@ -220,7 +220,7 @@ class AdminCatalogController extends Controller
             'sku' => ['sometimes', 'required', 'string', 'max:100', Rule::unique('product_variants', 'sku')->ignore($variant->id)],
             'price_piastres' => ['sometimes', 'required', 'integer', 'min:1'],
             'sale_price_piastres' => ['nullable', 'integer', 'min:1'],
-            'stock_quantity' => ['sometimes', 'required', 'integer', 'min:0', 'max:1000000'],
+            'stock_delta' => ['sometimes', 'required', 'integer', 'min:-1000000', 'max:1000000'],
             'is_active' => ['sometimes', 'boolean'],
             'attribute_value_ids' => ['sometimes', 'array', 'max:10'],
             'attribute_value_ids.*' => ['integer', 'distinct', 'exists:attribute_values,id'],
@@ -244,17 +244,27 @@ class AdminCatalogController extends Controller
 
         DB::transaction(function () use ($data, $variant): void {
             $locked = ProductVariant::query()->lockForUpdate()->findOrFail($variant->id);
-            $oldStock = $locked->stock_quantity;
+            $stockDelta = $data['stock_delta'] ?? null;
             $attributeIds = $data['attribute_value_ids'] ?? null;
-            unset($data['attribute_value_ids']);
+            unset($data['attribute_value_ids'], $data['stock_delta']);
+
+            if ($stockDelta !== null) {
+                $newStock = $locked->stock_quantity + $stockDelta;
+                if ($newStock < 0 || $newStock > 1000000) {
+                    throw ValidationException::withMessages([
+                        'stock_delta' => ['تعديل المخزون هيخلي الكمية خارج النطاق المسموح. راجعي الكمية الحالية.'],
+                    ]);
+                }
+                $locked->stock_quantity = $newStock;
+            }
 
             $locked->update($data);
             if ($attributeIds !== null) $locked->attributeValues()->sync($attributeIds);
 
-            if (array_key_exists('stock_quantity', $data) && $data['stock_quantity'] !== $oldStock) {
+            if ($stockDelta !== null && $stockDelta !== 0) {
                 InventoryMovement::query()->create([
                     'product_variant_id' => $locked->id,
-                    'quantity_change' => $data['stock_quantity'] - $oldStock,
+                    'quantity_change' => $stockDelta,
                     'reason' => 'admin_adjustment',
                     'note' => 'Stock adjusted by admin',
                 ]);
