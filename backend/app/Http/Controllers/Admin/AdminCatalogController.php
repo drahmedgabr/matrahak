@@ -17,6 +17,15 @@ use Illuminate\\Validation\\ValidationException;
 
 class AdminCatalogController extends Controller
 {
+    public function attributes(): JsonResponse
+    {
+        return response()->json(['data' => Attribute::query()->with('values:id,attribute_id,value,value_code')->orderBy('sort_order')->get()->map(fn (Attribute $attribute): array => [
+            'id' => $attribute->id,
+            'name' => $attribute->name,
+            'values' => $attribute->values->map(fn ($value): array => ['id' => $value->id, 'value' => $value->value, 'value_code' => $value->value_code]),
+        ])]);
+    }
+
     public function categories(): JsonResponse
     {
         return response()->json(['data' => Category::query()
@@ -70,6 +79,9 @@ class AdminCatalogController extends Controller
 
     public function deleteCategory(Category $category): JsonResponse
     {
+        if ($category->children()->exists()) {
+            throw ValidationException::withMessages(['category' => ['انقلي الأقسام الفرعية قبل حذف القسم ده.']]);
+        }
         $category->delete();
 
         return response()->json(['message' => 'تم حذف القسم.']);
@@ -215,6 +227,12 @@ class AdminCatalogController extends Controller
                 throw ValidationException::withMessages(['sale_price_piastres' => ['سعر التخفيض لازم يكون أقل من السعر الأصلي.']]);
             }
         }
+        $finalPrice = $data['price_piastres'] ?? $variant->price_piastres;
+        $finalSale = array_key_exists('sale_price_piastres', $data) ? $data['sale_price_piastres'] : $variant->sale_price_piastres;
+        if ($finalSale !== null && $finalSale >= $finalPrice) {
+            throw ValidationException::withMessages(['sale_price_piastres' => ['سعر التخفيض لازم يكون أقل من السعر الأصلي.']]);
+        }
+
         if (array_key_exists('attribute_value_ids', $data)) {
             $this->assertUniqueAttributeTypes($data['attribute_value_ids']);
         }
