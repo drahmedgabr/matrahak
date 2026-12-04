@@ -96,6 +96,7 @@ class CustomerAuthController extends Controller
         Password::broker()->sendResetLink([
             'email' => Str::lower($data['email']),
             'role' => 'customer',
+            'is_active' => true,
         ]);
 
         // Do not reveal whether an email belongs to a registered customer.
@@ -118,6 +119,7 @@ class CustomerAuthController extends Controller
             'password' => $data['password'],
             'password_confirmation' => $request->input('password_confirmation'),
             'role' => 'customer',
+            'is_active' => true,
         ], function (User $user, string $password): void {
             $user->forceFill([
                 'password' => $password,
