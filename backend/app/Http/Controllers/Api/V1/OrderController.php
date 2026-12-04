@@ -38,7 +38,8 @@ class OrderController extends Controller
             $preparedItems = [];
             $subtotal = 0;
 
-            foreach ($validated['items'] as $item) {
+            $items = collect($validated['items'])->sortBy('variant_id')->values();
+            foreach ($items as $item) {
                 $variant = ProductVariant::query()
                     ->with(['product.category', 'attributeValues.attribute'])
                     ->whereKey($item['variant_id'])
