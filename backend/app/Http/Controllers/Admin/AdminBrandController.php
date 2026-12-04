@@ -20,7 +20,12 @@ class AdminBrandController extends Controller
 
     public function store(Request $request): JsonResponse
     {
-        $data = $this->validated($request);
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:150'],
+            'slug' => ['required', 'string', 'max:180', 'alpha_dash', 'unique:brands,slug'],
+            'logo_path' => ['nullable', 'url', 'max:2048'],
+            'is_active' => ['sometimes', 'boolean'],
+        ]);
         $brand = Brand::query()->create($data);
 
         return response()->json(['data' => $brand], 201);
