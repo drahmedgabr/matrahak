@@ -218,7 +218,7 @@ The supplied web PHP information reports PHP 8.5.13 and lists the core extension
 - Validate all data on the backend; use parameterized ORM queries and explicit API resources.
 - CSRF/CORS/cookie configuration must match the chosen deployment topology.
 - Validate image MIME, extension, dimensions/size; generate server-side names; store outside executable public paths.
-- When deleting uploaded product images, resolve only server-generated UUID filenames under the dedicated uploads directory; never treat an arbitrary stored URL path as a filesystem path. A path-traversal regression test covers the Laravel public entry point.
+- When deleting uploaded product images, resolve only server-generated UUID filenames under the dedicated uploads directory; never treat an arbitrary stored URL path as a filesystem path. A path-traversal regression test covers the Laravel public entry point. Upload feature tests also verify guest/customer denial and reject non-image content disguised with a `.jpg` filename.
 - Use HTTPS, secure cookies where applicable, least privilege, sanitized logs, and safe error responses.
 - Protect admin actions with authorization and audit important changes.
 - Use pagination, eager loading, indexes, image optimization, lazy loading, caching where compatible, and accessible loading/empty/error states. The catalog API eager-loads the product relations used by its response and bounds page size; admin order date filters use half-open timestamp ranges and an index on `orders.created_at`. Leading-wildcard catalog/admin text searches remain unindexed by ordinary B-tree indexes; do not add full-text search until its matching semantics and MySQL execution plans are reviewed.
