@@ -31,7 +31,7 @@ Before the first production release, complete and record each item below:
 
 ### Application-level launch decisions still open
 
-- Duplicate order submission protection (idempotency) is not implemented yet. Preventing accidental duplicate orders should be addressed before accepting live orders.
+- Checkout idempotency is implemented with a required `Idempotency-Key` UUID header and a persistent transactionally linked request record. It must pass the production database migration and end-to-end retry smoke test before live orders are accepted.
 - **Confirmed policy:** pending orders reserve stock when submitted and remain pending indefinitely until the business owner or authorized staff manually cancels them from the admin dashboard. There is no automatic expiry, timeout, or stock release. Manual cancellation restores reserved stock exactly once; the admin action and order history should identify who made the decision.
 - The cancellation behavior for orders already out for delivery remains a business-policy decision; do not change it without an agreed returns/cancellation process.
 - Production catalog, approved product photography, shipping zones/fees, contact details, and storefront content must be entered and verified. Demo products are not production inventory.
