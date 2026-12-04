@@ -1,6 +1,6 @@
 # MATRAHAK — Architecture & Implementation Plan
 
-**Status:** Phase 7 — Optimization and Deployment (frontend performance optimizations, reproducible dependency lockfiles, and admin order date-filter/index optimization committed and CI-verified; production hosting preflight pending; Wasabi private image storage accepted but not yet implemented)  
+**Status:** Phase 7 — Optimization and Deployment (frontend performance optimizations, reproducible dependency lockfiles, admin order date-filter/index optimization, and Wasabi private product-image integration implemented; CI verification and production hosting preflight pending)  
 **Target repository:** `drahmedgabr/matrahak`  
 **Default branch:** `main`  
 **Last updated:** 2026-12-04
@@ -215,16 +215,16 @@ The supplied web PHP information reports PHP 8.5.13 and lists the core extension
 
 ## 10. Private image storage decision — Wasabi
 
-The accepted image-storage decision is documented in [Wasabi Private Image Storage](wasabi-private-storage.md): uploaded storefront images will use a private Wasabi S3-compatible bucket, with Laravel as the only credential-bearing component. The backend will return pre-signed GET URLs with a configurable default lifetime of 240 minutes (4 hours). The database stores stable object keys and storage-disk metadata, never expiring signed URLs. Legacy local/external image references must remain readable during migration.
+The implemented product-image storage decision is documented in [Wasabi Private Image Storage](wasabi-private-storage.md). Laravel stores newly uploaded product images in a private Wasabi S3-compatible bucket and remains the only component holding its credentials. The backend returns pre-signed GET URLs with a configurable 240-minute (4-hour) default. The database stores stable object keys and nullable `storage_disk` metadata, never expiring signed URLs. Existing rows with a null disk continue to resolve to their original external/local URL; the legacy local-delete path is retained only for UUID-named files created by the previous uploader. Category image and banner fields remain external URL fields and are not part of this upload flow.
 
-The current repository still uploads product images to `backend/public/uploads/products` and stores local absolute URLs. The S3 Flysystem adapter is not present in the current Composer lockfile, and temporary URL generation, Wasabi upload/delete, frontend refresh behavior, and integration tests are not implemented yet. Do not configure a production private bucket or mark image storage complete until the dependency lockfile, migration compatibility, API resources, upload/delete lifecycle, and tests are complete. Production must verify bucket privacy, endpoint/region, least-privilege credentials, CORS for browser GET requests, and real signed URL behavior.
+The S3 Flysystem adapter and AWS SDK are present in the Composer manifest and lockfile. Product upload, primary-image replacement, deletion, gallery promotion, API URL serialization, and admin gallery controls are implemented. Feature tests cover successful private upload, URL lifetime, size limits, role restrictions, replacement, deletion, and legacy path traversal. CI verification and real Wasabi bucket smoke tests are still required. Production must verify bucket privacy, endpoint/region, least-privilege credentials, CORS for browser GET requests, and real signed GET/PUT/DELETE behavior.
 
 ## 11. Security, performance, and quality gates
 
 - Validate all data on the backend; use parameterized ORM queries and explicit API resources.
 - CSRF/CORS/cookie configuration must match the chosen deployment topology.
-- Validate image MIME, extension, dimensions/size; generate server-side names; store outside executable public paths.
-- When deleting uploaded product images, resolve only server-generated UUID filenames under the dedicated uploads directory; never treat an arbitrary stored URL path as a filesystem path. A path-traversal regression test covers the Laravel public entry point. Upload feature tests also verify guest/customer denial and reject non-image content disguised with a `.jpg` filename.
+- Validate image MIME, extension, and size; generate server-side UUID object keys; store new product images privately in Wasabi and deliver them with expiring signed URLs.
+- Existing local product image records remain readable during migration. Their cleanup path accepts only the previous uploader's UUID filename pattern and never treats an arbitrary stored URL as a filesystem path; the path-traversal regression test protects the Laravel public entry point.
 - Use HTTPS, secure cookies where applicable, least privilege, sanitized logs, and safe error responses.
 - Protect admin actions with authorization and audit important changes.
 - Use pagination, eager loading, indexes, image optimization, lazy loading, caching where compatible, and accessible loading/empty/error states. The catalog API eager-loads the product relations used by its response and bounds page size; coupon preview fetches all requested variants in one query with eager-loaded product/category relations (instead of one existence query and one model query per cart item); admin order date filters use half-open timestamp ranges and an index on `orders.created_at`. Leading-wildcard catalog/admin text searches remain unindexed by ordinary B-tree indexes; do not add full-text search until its matching semantics and MySQL execution plans are reviewed.
