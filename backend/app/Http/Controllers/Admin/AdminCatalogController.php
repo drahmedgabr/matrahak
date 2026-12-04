@@ -290,7 +290,7 @@ class AdminCatalogController extends Controller
         $diskName = config('wasabi.disk', 'wasabi');
         $disk = Storage::disk($diskName);
         $filename = Str::uuid()->toString().'.'.$file->extension();
-        $isPrimary = $data['is_primary'] ?? ! $product->images()->exists();
+        $requestedPrimary = array_key_exists('is_primary', $data) ? (bool) $data['is_primary'] : null;
 
         $path = $disk->putFileAs('products', $file, $filename, [
             'visibility' => 'private',
@@ -301,12 +301,15 @@ class AdminCatalogController extends Controller
         }
 
         try {
-            $image = DB::transaction(function () use ($data, $isPrimary, $path, $diskName, $product): ProductImage {
+            $image = DB::transaction(function () use ($data, $requestedPrimary, $path, $diskName, $product): ProductImage {
+                $lockedProduct = Product::query()->lockForUpdate()->findOrFail($product->id);
+                $isPrimary = $requestedPrimary ?? ! $lockedProduct->images()->exists();
+
                 if ($isPrimary) {
-                    $product->images()->update(['is_primary' => false]);
+                    $lockedProduct->images()->update(['is_primary' => false]);
                 }
 
-                return $product->images()->create([
+                return $lockedProduct->images()->create([
                     'path' => $path,
                     'storage_disk' => $diskName,
                     'alt_text' => $data['alt_text'] ?? $product->name,
@@ -338,7 +341,8 @@ class AdminCatalogController extends Controller
     public function deleteProductImage(Product $product, int $image): JsonResponse
     {
         DB::transaction(function () use ($product, $image): void {
-            $productImage = $product->images()->lockForUpdate()->findOrFail($image);
+            $lockedProduct = Product::query()->lockForUpdate()->findOrFail($product->id);
+            $productImage = $lockedProduct->images()->lockForUpdate()->findOrFail($image);
 
             if ($productImage->storage_disk) {
                 $deleted = Storage::disk($productImage->storage_disk)->delete($productImage->path);
@@ -354,7 +358,7 @@ class AdminCatalogController extends Controller
             $productImage->delete();
 
             if ($wasPrimary) {
-                $nextImage = $product->images()->orderBy('sort_order')->lockForUpdate()->first();
+                $nextImage = $lockedProduct->images()->orderBy('sort_order')->lockForUpdate()->first();
                 $nextImage?->update(['is_primary' => true]);
             }
         });
