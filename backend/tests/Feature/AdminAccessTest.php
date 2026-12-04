@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\Coupon;
 use App\Models\ShippingZone;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -83,6 +84,43 @@ class AdminAccessTest extends TestCase
             'reason' => 'initial_stock',
             'quantity_change' => 3,
         ]);
+    }
+
+    public function test_product_manager_can_create_coupon(): void
+    {
+        $admin = User::query()->create([
+            'name' => 'Product Manager',
+            'email' => 'coupon-manager@example.test',
+            'password' => 'a-strong-test-password',
+            'role' => 'product_manager',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->postJson('/admin-api/coupons', [
+                'code' => 'save10',
+                'type' => 'percentage',
+                'value' => 10,
+                'minimum_subtotal_piastres' => 5000,
+                'usage_limit' => 25,
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.code', 'SAVE10');
+
+        $this->assertDatabaseHas('coupons', ['code' => 'SAVE10', 'value' => 10]);
+    }
+
+    public function test_order_manager_cannot_manage_coupons(): void
+    {
+        $admin = User::query()->create([
+            'name' => 'Order Manager',
+            'email' => 'order-coupon@example.test',
+            'password' => 'a-strong-test-password',
+            'role' => 'order_manager',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)->getJson('/admin-api/coupons')->assertForbidden();
     }
 
     public function test_order_manager_can_manage_shipping_zones(): void
