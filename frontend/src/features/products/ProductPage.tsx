@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowRight, Check, ImageOff } from 'lucide-react'
 import { apiRequest } from '../../lib/api'
+import { useCart } from '../cart/CartContext'
 
 type Attribute = { attribute: string | null; value: string; value_code: string | null }
 type Variant = {
@@ -32,7 +33,7 @@ const formatPrice = (value: number) =>
 export function ProductPage() {
   const { slug = '' } = useParams()
   const [selectedImage, setSelectedImage] = useState(0)
-  const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string>>({})
+  const [selectedAttributes, setSelectedAttributes] = useState<Record<string, string>>({})\n  const { addItem } = useCart()
 
   const productQuery = useQuery({
     queryKey: ['catalog', 'product', slug],
