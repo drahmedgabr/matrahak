@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
 use App\Models\User;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -50,6 +51,7 @@ class ProductImageUploadSecurityTest extends TestCase
 
         $catalogResponse = $this->getJson('/api/v1/products/'.$product->slug)->assertOk();
         $this->assertStringStartsWith('https://wasabi.test/products/', $catalogResponse->json('data.image_url'));
+        $this->assertStringStartsWith('https://wasabi.test/products/', $catalogResponse->json('data.images.0.url'));
     }
 
     public function test_product_image_upload_accepts_the_five_megabyte_limit(): void
@@ -125,6 +127,45 @@ class ProductImageUploadSecurityTest extends TestCase
         Storage::disk('wasabi')->assertMissing($first->path);
         $this->assertDatabaseMissing('product_images', ['id' => $first->id]);
         $this->assertTrue($second->fresh()->is_primary);
+    }
+
+    public function test_failed_wasabi_upload_does_not_create_a_database_record(): void
+    {
+        [$product] = $this->productFixture();
+        $admin = $this->user('upload-failed-admin@example.test', 'super_admin');
+        $disk = \\Mockery::mock(FilesystemAdapter::class);
+        $disk->shouldReceive('putFileAs')->once()->andReturn(false);
+        Storage::shouldReceive('disk')->once()->with('wasabi')->andReturn($disk);
+
+        $this->actingAs($admin)
+            ->postJson('/admin-api/products/'.$product->id.'/images', [
+                'image' => UploadedFile::fake()->image('failed.jpg'),
+            ])
+            ->assertServerError();
+
+        $this->assertDatabaseCount('product_images', 0);
+    }
+
+    public function test_failed_wasabi_delete_keeps_the_image_record(): void
+    {
+        [$product] = $this->productFixture();
+        $admin = $this->user('upload-delete-failed-admin@example.test', 'super_admin');
+        $image = $product->images()->create([
+            'path' => 'products/retained-image.jpg',
+            'storage_disk' => 'wasabi',
+            'alt_text' => 'Retained image',
+            'sort_order' => 0,
+            'is_primary' => true,
+        ]);
+        $disk = \\Mockery::mock(FilesystemAdapter::class);
+        $disk->shouldReceive('delete')->once()->with($image->path)->andReturn(false);
+        Storage::shouldReceive('disk')->once()->with('wasabi')->andReturn($disk);
+
+        $this->actingAs($admin)
+            ->deleteJson('/admin-api/products/'.$product->id.'/images/'.$image->id)
+            ->assertServerError();
+
+        $this->assertDatabaseHas('product_images', ['id' => $image->id, 'path' => $image->path]);
     }
 
     public function test_guest_cannot_upload_product_images(): void
