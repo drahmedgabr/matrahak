@@ -90,8 +90,14 @@ class CatalogController extends Controller
             ->when(isset($validated['min_price']) || isset($validated['max_price']) || ! empty($validated['attributes']), function ($query) use ($validated): void {
                 $query->whereHas('variants', function ($variant) use ($validated): void {
                     $variant->where('is_active', true)
-                        ->when(isset($validated['min_price']), fn ($q) => $q->whereRaw('COALESCE(sale_price_piastres, price_piastres) >= ?', [$validated['min_price']]))
-                        ->when(isset($validated['max_price']), fn ($q) => $q->whereRaw('COALESCE(sale_price_piastres, price_piastres) <= ?', [$validated['max_price']]));
+                        ->when(isset($validated['min_price']), fn ($q) => $q->where(function ($price) use ($validated): void {
+                            $price->where('sale_price_piastres', '>=', $validated['min_price'])
+                                ->orWhere(fn ($regular) => $regular->whereNull('sale_price_piastres')->where('price_piastres', '>=', $validated['min_price']));
+                        }))
+                        ->when(isset($validated['max_price']), fn ($q) => $q->where(function ($price) use ($validated): void {
+                            $price->where('sale_price_piastres', '<=', $validated['max_price'])
+                                ->orWhere(fn ($regular) => $regular->whereNull('sale_price_piastres')->where('price_piastres', '<=', $validated['max_price']));
+                        }));
                     foreach (($validated['attributes'] ?? []) as $slug => $value) {
                         $variant->whereHas('attributeValues', fn ($attributeValue) => $attributeValue->where('value', $value)
                             ->whereHas('attribute', fn ($attribute) => $attribute->where('slug', $slug)->where('is_filterable', true)));
