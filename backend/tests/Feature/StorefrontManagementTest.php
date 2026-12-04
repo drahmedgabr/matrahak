@@ -48,6 +48,23 @@ class StorefrontManagementTest extends TestCase
             ->assertJsonPath('data.banners.0.title', 'مجموعة الصيف');
     }
 
+    public function test_banner_rejects_protocol_relative_and_insecure_links(): void
+    {
+        $admin = $this->admin('super_admin');
+
+        $this->actingAs($admin)->postJson('/admin-api/storefront/banners', [
+            'title' => 'Unsafe banner',
+            'image_url' => 'http://example.test/banner.webp',
+            'cta_url' => '//external.example/redirect',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['image_url']);
+
+        $this->postJson('/admin-api/storefront/banners', [
+            'title' => 'Unsafe CTA',
+            'image_url' => 'https://example.test/banner.webp',
+            'cta_url' => '//external.example/redirect',
+        ])->assertUnprocessable()->assertJsonValidationErrors(['url']);
+    }
+
     public function test_inactive_and_future_banners_are_not_public(): void
     {
         Banner::query()->create([
