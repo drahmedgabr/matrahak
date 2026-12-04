@@ -18,6 +18,7 @@ Route::prefix('admin-api')->group(function (): void {
 
     Route::middleware(['auth', 'admin:catalog'])->group(function (): void {
         Route::get('/categories', [AdminCatalogController::class, 'categories']);
+        Route::get('/attributes', [AdminCatalogController::class, 'attributes']);
         Route::post('/categories', [AdminCatalogController::class, 'storeCategory']);
         Route::patch('/categories/{category}', [AdminCatalogController::class, 'updateCategory']);
         Route::delete('/categories/{category}', [AdminCatalogController::class, 'deleteCategory']);
