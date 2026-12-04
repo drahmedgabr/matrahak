@@ -35,6 +35,9 @@ jobs:
       - name: Install backend dependencies
         working-directory: backend
         run: composer install --no-interaction --prefer-dist --no-progress
+      - name: Prepare backend test environment
+        working-directory: backend
+        run: cp .env.example .env
       - name: Run backend tests
         working-directory: backend
         run: php artisan test --display-warnings
