@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminAuthController;
+use App\Http\Controllers\Admin\AdminCatalogController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use Illuminate\Support\Facades\Route;
@@ -13,6 +14,18 @@ Route::prefix('admin-api')->group(function (): void {
         Route::get('/me', [AdminAuthController::class, 'me']);
         Route::post('/logout', [AdminAuthController::class, 'logout']);
         Route::get('/dashboard', [AdminDashboardController::class, 'index']);
+    });
+
+    Route::middleware(['auth', 'admin:catalog'])->group(function (): void {
+        Route::get('/categories', [AdminCatalogController::class, 'categories']);
+        Route::post('/categories', [AdminCatalogController::class, 'storeCategory']);
+        Route::patch('/categories/{category}', [AdminCatalogController::class, 'updateCategory']);
+        Route::delete('/categories/{category}', [AdminCatalogController::class, 'deleteCategory']);
+        Route::get('/products', [AdminCatalogController::class, 'products']);
+        Route::post('/products', [AdminCatalogController::class, 'storeProduct']);
+        Route::patch('/products/{product}', [AdminCatalogController::class, 'updateProduct']);
+        Route::patch('/variants/{variant}', [AdminCatalogController::class, 'updateVariant']);
+        Route::delete('/products/{product}', [AdminCatalogController::class, 'deleteProduct']);
     });
 
     Route::middleware(['auth', 'admin:orders'])->group(function (): void {
