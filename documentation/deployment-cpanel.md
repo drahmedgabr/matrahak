@@ -13,6 +13,29 @@ Keep the repository checkout and application source outside `public_html`. A typ
 
 Prefer configuring the domain document root to a dedicated public deployment directory outside `public_html`, if the hosting plan allows it. If the account requires `public_html`, deploy only public build artifacts and the minimum reviewed entry point there. Never expose Laravel source, `.env`, `vendor`, logs, or private storage.
 
+
+## Verified and pending preflight
+
+The supplied cPanel web PHP information previously showed PHP 8.5.13 and the required PHP extensions, including PDO MySQL, GD, intl, mbstring, fileinfo, ZIP, cURL, and OpenSSL. This is a **web-handler** check only; it does not verify the CLI PHP binary, Composer, MySQL server version, or writable paths.
+
+Before the first production release, complete and record each item below:
+
+- [ ] Verify Terminal/SSH uses PHP 8.3–8.5 and that `php -v` and `php -m` show the expected runtime and extensions.
+- [ ] Verify Composer 2 is available to that same CLI PHP runtime.
+- [ ] Verify MySQL/InnoDB version and create a dedicated database and least-privilege database user in cPanel.
+- [ ] Confirm the domain document root can point to the frontend static build, or agree on a reviewed public-only deployment layout.
+- [ ] Confirm same-origin routing sends `/api/v1/*` and `/admin-api/*` to Laravel's `backend/public/index.php`, while all other storefront paths fall back to the frontend `index.html`. Do not deploy until route precedence and rewrites have been tested.
+- [ ] Confirm HTTPS, secure session cookies, upload limits, writable Laravel runtime directories, and the uploads protection rules under the actual LiteSpeed/Apache configuration.
+- [ ] Generate and commit `frontend/package-lock.json` and `backend/composer.lock` before the release so production dependencies are reproducible. Neither lockfile is currently tracked in the repository.
+- [ ] Back up the production database before migrations; run migrations intentionally, create the first admin interactively, then verify public health, catalog, checkout, tracking, login, image upload, and role restrictions.
+
+### Application-level launch decisions still open
+
+- Duplicate order submission protection (idempotency) is not implemented yet. Preventing accidental duplicate orders should be addressed before accepting live orders.
+- Pending orders reserve stock, but automatic expiry/release is not implemented. Decide the reservation timeout and release policy before launch.
+- The cancellation behavior for orders already out for delivery remains a business-policy decision; do not change it without an agreed returns/cancellation process.
+- Production catalog, approved product photography, shipping zones/fees, contact details, and storefront content must be entered and verified. Demo products are not production inventory.
+
 ## Frontend build
 
 Build in a Node-capable local or CI environment:
