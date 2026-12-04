@@ -2,15 +2,16 @@
 
 ## Latest automated verification
 
-The GitHub Actions workflow for commit `b095111bd6fb81bb85b69cf18f81208b2bcb5b7d` completed successfully:
+The GitHub Actions workflow for commit `341819c74addd6d31807b7952ae6bf036942b7aa` completed successfully:
 
 - Backend PHP syntax checks: passed.
-- Laravel feature suite: **71 tests passed, 317 assertions**.
+- Laravel feature suite on SQLite: **71 tests passed, 317 assertions**.
+- The same Laravel feature suite on **MySQL 8.4 / InnoDB**: **71 tests passed, 317 assertions**.
 - Frontend TypeScript check and Vite production build: passed.
 - Playwright browser E2E: **4 tests passed** across desktop Chromium and mobile Chromium (customer checkout/order tracking and admin order confirmation).
-- CI run: https://github.com/drahmedgabr/matrahak/actions/runs/47309767813
+- CI run: https://github.com/drahmedgabr/matrahak/actions/runs/47310059583
 
-The automated backend suite runs against an in-memory SQLite database. It does not prove behavior under the production MySQL/InnoDB engine or establish that the Namecheap hosting environment is compatible.
+The backend suite now runs against both in-memory SQLite and MySQL 8.4/InnoDB in CI. This verifies the current feature suite against MySQL, but it does not yet prove race behavior under simultaneous real checkout traffic or establish compatibility with the exact MySQL version and configuration on the Namecheap hosting plan.
 
 ## Automated coverage currently present
 
@@ -26,7 +27,7 @@ The automated backend suite runs against an in-memory SQLite database. It does n
 ## Release blockers / verification still required
 
 - [ ] Extend browser E2E coverage for customer registration/login, wishlist, coupon application, validation/error paths, and additional admin roles. Current Playwright coverage exercises guest checkout/order tracking and customer-support order confirmation on desktop and mobile using mocked APIs.
-- [ ] Run database migrations and checkout/inventory smoke tests against the actual MySQL/InnoDB version used by hosting. Concurrency/overselling behavior must be verified against MySQL, not inferred from SQLite tests.
+- [ ] Verify the exact MySQL/InnoDB version and configuration used by hosting, then run staging migrations and checkout/inventory smoke tests there. Add a true concurrent-checkout/overselling test against MySQL; the current suite exercises locking-related flows sequentially, not simultaneous checkout races.
 - [ ] Verify real Wasabi credentials, private bucket access, signed GET URL behavior, upload, replace, delete, failure handling, and expiry/refresh against a non-production bucket.
 - [ ] Verify production SMTP delivery for password reset.
 - [ ] Verify Namecheap CLI PHP, PHP extensions, Composer, MySQL, writable directories, symlink/rewrite behavior, HTTPS/proxy behavior, and document-root routing.
