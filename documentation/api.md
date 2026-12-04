@@ -62,6 +62,10 @@ Admin routes use the same-origin Laravel web session and CSRF protection under `
 - `GET /admin-api/me` and `POST /admin-api/logout`.
 - `GET /admin-api/dashboard` — overview KPIs; only delivered orders contribute to revenue.
 - `GET /admin-api/orders`, `GET /admin-api/orders/{id}`, `PATCH /admin-api/orders/{id}/status`.
+- `GET/POST /admin-api/categories`, `PATCH/DELETE /admin-api/categories/{id}`.
+- `GET /admin-api/attributes` supplies configured variant values.
+- `GET/POST /admin-api/products`, `PATCH/DELETE /admin-api/products/{id}`, `PATCH /admin-api/variants/{id}`.
+- Catalog management is limited to `super_admin` and `product_manager`; order management is limited to `super_admin`, `order_manager`, and `customer_support`.
 
 Admin accounts are not self-registered. After migrations, create the first account from the backend CLI with `php artisan matrahak:make-admin admin@example.com --name="Store Admin"`. The command prompts for a password (minimum 12 characters). Never put a real admin password in source control or a seed file.
 
