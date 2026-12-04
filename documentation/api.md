@@ -41,3 +41,13 @@ Demo prices and stock are fictional. Do not use them for live checkout, real sto
 - Unknown product slugs return HTTP 404.
 - Catalog results expose only selected product fields; internal model attributes are not serialized wholesale.
 - Product IDs are database identifiers, not authorization tokens.
+
+
+## Guest checkout
+
+- `POST /orders` creates a guest cash-on-delivery order.
+- Required customer fields: `name`, `phone`, `city`, and `address`. Email, address details, and notes are optional.
+- Items contain `variant_id` and `quantity`. The server always reloads variant prices and stock; client-submitted prices are never accepted.
+- Order creation runs in a database transaction, locks requested variants, reserves stock, and records inventory movements.
+- New orders use `pending_confirmation` status. Delivery fees are not yet configured and are confirmed with the customer before acceptance; the initial total is the merchandise subtotal.
+- Demo products are deliberately rejected by the order endpoint. The sample catalog is for display only.
