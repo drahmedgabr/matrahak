@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1\CatalogController;
 use App\Http\Controllers\Api\V1\OrderController;
+use App\Http\Controllers\Api\V1\ShippingZoneController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
