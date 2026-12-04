@@ -24,6 +24,8 @@ Route::prefix('admin-api')->group(function (): void {
         Route::delete('/categories/{category}', [AdminCatalogController::class, 'deleteCategory']);
         Route::get('/products', [AdminCatalogController::class, 'products']);
         Route::post('/products', [AdminCatalogController::class, 'storeProduct']);
+        Route::post('/products/{product}/images', [AdminCatalogController::class, 'uploadProductImage']);
+        Route::delete('/products/{product}/images/{image}', [AdminCatalogController::class, 'deleteProductImage']);
         Route::patch('/products/{product}', [AdminCatalogController::class, 'updateProduct']);
         Route::patch('/variants/{variant}', [AdminCatalogController::class, 'updateVariant']);
         Route::delete('/products/{product}', [AdminCatalogController::class, 'deleteProduct']);
