@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminCatalogController;
+use App\Http\Controllers\Admin\AdminCouponController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminShippingZoneController;
@@ -18,6 +19,9 @@ Route::prefix('admin-api')->group(function (): void {
     });
 
     Route::middleware(['auth', 'admin:catalog'])->group(function (): void {
+        Route::get('/coupons', [AdminCouponController::class, 'index']);
+        Route::post('/coupons', [AdminCouponController::class, 'store']);
+        Route::patch('/coupons/{coupon}', [AdminCouponController::class, 'update']);
         Route::get('/categories', [AdminCatalogController::class, 'categories']);
         Route::get('/attributes', [AdminCatalogController::class, 'attributes']);
         Route::post('/categories', [AdminCatalogController::class, 'storeCategory']);
