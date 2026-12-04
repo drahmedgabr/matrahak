@@ -39,6 +39,10 @@ async function installStorefrontApiMocks(page) {
     if (path === '/products/' + product.slug && request.method() === 'GET') {
       return route.fulfill({ json: { data: product } })
     }
+    if (path === '/coupons/validate' && request.method() === 'POST') {
+      expect(request.postDataJSON().code).toBe('SAVE10')
+      return route.fulfill({ json: { data: { code: 'SAVE10', discount_piastres: 1250, subtotal_piastres: 12500, message: 'تم تطبيق الخصم.' } } })
+    }
     if (path === '/shipping-zones' && request.method() === 'GET') {
       return route.fulfill({
         json: { data: [{ id: 7, governorate: 'القاهرة', area: 'مدينة نصر', fee_piastres: 2500, free_shipping_threshold_piastres: null, estimated_days: 2 }] },
@@ -50,6 +54,7 @@ async function installStorefrontApiMocks(page) {
       expect(request.headers()['idempotency-key']).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i)
       expect(submittedPayload.items).toEqual([{ variant_id: 410, quantity: 1 }])
       expect(submittedPayload.shipping_zone_id).toBe(7)
+      expect(submittedPayload.coupon_code).toBe('SAVE10')
       return route.fulfill({
         status: 201,
         json: { data: {
@@ -57,8 +62,9 @@ async function installStorefrontApiMocks(page) {
           status: 'pending_confirmation',
           subtotal_piastres: 12500,
           shipping_piastres: 2500,
-          discount_piastres: 0,
-          total_piastres: 15000,
+          coupon_code: 'SAVE10',
+          discount_piastres: 1250,
+          total_piastres: 13750,
           message: 'تم استلام طلبك، وفريقنا هيتواصل معاكي لتأكيد التوفر ومصاريف التوصيل.',
         } },
       })
@@ -77,9 +83,9 @@ async function installStorefrontApiMocks(page) {
           shipping_area: 'مدينة نصر',
           subtotal_piastres: 12500,
           shipping_piastres: 2500,
-          coupon_code: null,
-          discount_piastres: 0,
-          total_piastres: 15000,
+          coupon_code: 'SAVE10',
+          discount_piastres: 1250,
+          total_piastres: 13750,
           items: [{ product_name: product.name, variant_attributes: [], quantity: 1, line_total_piastres: 12500 }],
           status_history: [{ to_status: 'pending_confirmation', created_at: '2026-12-04T09:00:00Z' }],
         } },
@@ -118,10 +124,14 @@ test('customer can browse, add to cart, submit a guest order, and track it', asy
   await page.getByLabel('العنوان بالتفصيل').fill('شارع الاختبار، مدينة نصر')
   await page.getByLabel('المحافظة').selectOption('القاهرة')
   await page.getByLabel('المنطقة / المركز').selectOption('7')
+  await page.getByLabel('كود الخصم').fill('SAVE10')
+  await page.getByRole('button', { name: 'تطبيق' }).click()
+  await expect(page.getByText('تم تطبيق SAVE10')).toBeVisible()
   await page.getByRole('button', { name: 'تأكيد وإرسال الطلب' }).click()
 
   await expect(page.getByRole('heading', { name: 'شكرًا لثقتك في مطرحك' })).toBeVisible()
   await expect(page.getByText(orderNumber)).toBeVisible()
+  await expect(page.getByText('كود الخصم: SAVE10')).toBeVisible()
   expect(api.getSubmittedPayload().customer.name).toBe('عميل اختبار')
 
   await page.getByRole('link', { name: 'تابعي حالة طلبك' }).click()
