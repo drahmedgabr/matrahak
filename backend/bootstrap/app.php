@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureAdmin;
 use App\Http\Middleware\EnsureCustomer;
 use App\Http\Middleware\PreventSensitiveResponseCaching;
+use App\Http\Middleware\RecordAdminAuditLog;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => EnsureAdmin::class,
             'customer' => EnsureCustomer::class,
             'sensitive' => PreventSensitiveResponseCaching::class,
+            'audit' => RecordAdminAuditLog::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
