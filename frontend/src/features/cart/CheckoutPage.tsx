@@ -20,12 +20,26 @@ type ShippingZone = { id: number; governorate: string; area: string; fee_piastre
 type CouponPreview = { code: string; discount_piastres: number; subtotal_piastres: number; message: string }
 
 const money = (value: number) => new Intl.NumberFormat('ar-EG', { style: 'currency', currency: 'EGP' }).format(value / 100)
+const CHECKOUT_IDEMPOTENCY_STORAGE_KEY = 'matrahak.checkout.idempotency-key'
+
+function getCheckoutIdempotencyKey(): string {
+  try {
+    const existing = window.sessionStorage.getItem(CHECKOUT_IDEMPOTENCY_STORAGE_KEY)
+    if (existing) return existing
+    const key = window.crypto.randomUUID()
+    window.sessionStorage.setItem(CHECKOUT_IDEMPOTENCY_STORAGE_KEY, key)
+    return key
+  } catch {
+    return window.crypto.randomUUID()
+  }
+}
 
 export function CheckoutPage() {
   const { items, subtotalPiastres, clearCart } = useCart()
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const [idempotencyKey] = useState(getCheckoutIdempotencyKey)
   const [order, setOrder] = useState<OrderResponse['data'] | null>(null)
   const [shippingZones, setShippingZones] = useState<ShippingZone[]>([])
   const [shippingLoading, setShippingLoading] = useState(true)
@@ -96,7 +110,12 @@ export function CheckoutPage() {
 
     setSubmitting(true)
     try {
-      const result = await apiRequest<OrderResponse>('orders', { method: 'POST', body: JSON.stringify(payload) })
+      const result = await apiRequest<OrderResponse>('orders', {
+        method: 'POST',
+        headers: { 'Idempotency-Key': idempotencyKey },
+        body: JSON.stringify(payload),
+      })
+      try { window.sessionStorage.removeItem(CHECKOUT_IDEMPOTENCY_STORAGE_KEY) } catch { /* session storage may be unavailable */ }
       setOrder(result.data)
       clearCart()
     } catch (error) {
