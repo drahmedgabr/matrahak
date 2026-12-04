@@ -63,6 +63,12 @@ class CatalogController extends Controller
             'category' => ['sometimes', 'string', 'max:180'],
             'search' => ['sometimes', 'string', 'max:100'],
             'featured' => ['sometimes', 'boolean'],
+            'brand' => ['sometimes', 'string', 'max:180'],
+            'min_price' => ['sometimes', 'integer', 'min:0'],
+            'max_price' => ['sometimes', 'integer', 'min:0', 'gte:min_price'],
+            'attributes' => ['sometimes', 'array', 'max:10'],
+            'attributes.*' => ['string', 'max:120'],
+            'sort' => ['sometimes', 'in:newest,price_asc,price_desc'],
             'per_page' => ['sometimes', 'integer', 'min:1', 'max:48'],
         ]);
 
@@ -80,7 +86,25 @@ class CatalogController extends Controller
                 });
             })
             ->when(isset($validated['featured']) && $validated['featured'], fn ($query) => $query->where('is_featured', true))
-            ->latest()
+            ->when(isset($validated['brand']), fn ($query) => $query->whereHas('brand', fn ($brand) => $brand->where('slug', $validated['brand'])->where('is_active', true)))
+            ->when(isset($validated['min_price']) || isset($validated['max_price']) || ! empty($validated['attributes']), function ($query) use ($validated): void {
+                $query->whereHas('variants', function ($variant) use ($validated): void {
+                    $variant->where('is_active', true)
+                        ->when(isset($validated['min_price']), fn ($q) => $q->whereRaw('COALESCE(sale_price_piastres, price_piastres) >= ?', [$validated['min_price']]))
+                        ->when(isset($validated['max_price']), fn ($q) => $q->whereRaw('COALESCE(sale_price_piastres, price_piastres) <= ?', [$validated['max_price']]));
+                    foreach (($validated['attributes'] ?? []) as $slug => $value) {
+                        $variant->whereHas('attributeValues', fn ($attributeValue) => $attributeValue->where('value', $value)
+                            ->whereHas('attribute', fn ($attribute) => $attribute->where('slug', $slug)->where('is_filterable', true)));
+                    }
+                });
+            })
+            ->when(($validated['sort'] ?? 'newest') === 'price_asc', fn ($query) => $query
+                ->withMin(['variants as sort_price' => fn ($variant) => $variant->where('is_active', true)], DB::raw('COALESCE(sale_price_piastres, price_piastres)'))
+                ->orderBy('sort_price'))
+            ->when(($validated['sort'] ?? 'newest') === 'price_desc', fn ($query) => $query
+                ->withMax(['variants as sort_price' => fn ($variant) => $variant->where('is_active', true)], DB::raw('COALESCE(sale_price_piastres, price_piastres)'))
+                ->orderByDesc('sort_price'))
+            ->when(($validated['sort'] ?? 'newest') === 'newest', fn ($query) => $query->latest())
             ->paginate($validated['per_page'] ?? 12)
             ->through(fn (Product $product): array => $this->presentProduct($product));
 
