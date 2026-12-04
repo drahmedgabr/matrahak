@@ -20,7 +20,7 @@ Route::prefix('account-api')->group(function (): void {
 
     Route::middleware('auth')->group(function (): void {
         Route::get('/me', [CustomerAuthController::class, 'me']);
-        Route::post('/logout', [CustomerAuthController::class, 'logout']);
+        Route::post('/logout', [CustomerAuthController::class, 'logout']);\n    });\n\n    Route::middleware(['auth', 'customer'])->group(function (): void {\n        Route::get('/wishlist', [WishlistController::class, 'index']);\n        Route::post('/wishlist/{product:slug}', [WishlistController::class, 'store']);\n        Route::delete('/wishlist/{product:slug}', [WishlistController::class, 'destroy']);
     });
 });
 
