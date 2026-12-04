@@ -33,6 +33,10 @@ class AdminStorefrontController extends Controller
         }
         $data = $request->validate(['settings' => ['required', 'array'], ...$rules]);
 
+        if (! empty($data['settings']['contact_email'])) {
+            validator(['email' => $data['settings']['contact_email']], ['email' => ['email', 'max:255']])->validate();
+        }
+
         foreach ($data['settings'] as $key => $value) {
             if (! in_array($key, self::SETTING_KEYS, true)) continue;
             if (in_array($key, ['instagram_url', 'facebook_url'], true) && $value !== null && $value !== '') {
