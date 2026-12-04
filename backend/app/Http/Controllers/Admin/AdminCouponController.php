@@ -38,6 +38,10 @@ class AdminCouponController extends Controller
 
     private function validated(Request $request, ?Coupon $coupon = null): array
     {
+        if ($request->filled('code')) {
+            $request->merge(['code' => strtoupper(trim((string) $request->input('code')))]);
+        }
+
         $data = $request->validate([
             'code' => ['required', 'string', 'max:40', 'alpha_dash', Rule::unique('coupons', 'code')->ignore($coupon?->id)],
             'type' => ['required', Rule::in(['percentage', 'fixed'])],
