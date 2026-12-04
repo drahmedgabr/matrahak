@@ -313,7 +313,7 @@ class AdminCatalogController extends Controller
                     'path' => $path,
                     'storage_disk' => $diskName,
                     'alt_text' => $data['alt_text'] ?? $product->name,
-                    'sort_order' => (int) $product->images()->max('sort_order') + 1,
+                    'sort_order' => (int) $lockedProduct->images()->max('sort_order') + 1,
                     'is_primary' => $isPrimary,
                 ]);
             });
