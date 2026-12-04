@@ -38,7 +38,7 @@ class AdminShippingZoneController extends Controller
 
     private function validated(Request $request, ?ShippingZone $zone = null): array
     {
-        return $request->validate([
+        $data = $request->validate([
             'governorate' => ['required', 'string', 'max:120'],
             'area' => ['required', 'string', 'max:160'],
             'fee_piastres' => ['required', 'integer', 'min:0', 'max:100000000'],
@@ -46,6 +46,20 @@ class AdminShippingZoneController extends Controller
             'estimated_days' => ['required', 'integer', 'min:1', 'max:30'],
             'is_active' => ['sometimes', 'boolean'],
             'sort_order' => ['sometimes', 'integer', 'min:0', 'max:100000'],
-        ]) + [];
+        ]);
+
+        $exists = ShippingZone::query()
+            ->where('governorate', $data['governorate'])
+            ->where('area', $data['area'])
+            ->when($zone, fn ($query) => $query->whereKeyNot($zone->id))
+            ->exists();
+
+        if ($exists) {
+            throw \\Illuminate\\Validation\\ValidationException::withMessages([
+                'area' => ['منطقة التوصيل دي موجودة بالفعل داخل المحافظة.'],
+            ]);
+        }
+
+        return $data;
     }
 }
