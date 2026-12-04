@@ -133,7 +133,7 @@ class ProductImageUploadSecurityTest extends TestCase
     {
         [$product] = $this->productFixture();
         $admin = $this->user('upload-failed-admin@example.test', 'super_admin');
-        $disk = \\Mockery::mock(FilesystemAdapter::class);
+        $disk = \Mockery::mock(FilesystemAdapter::class);
         $disk->shouldReceive('putFileAs')->once()->andReturn(false);
         Storage::shouldReceive('disk')->once()->with('wasabi')->andReturn($disk);
 
@@ -157,7 +157,7 @@ class ProductImageUploadSecurityTest extends TestCase
             'sort_order' => 0,
             'is_primary' => true,
         ]);
-        $disk = \\Mockery::mock(FilesystemAdapter::class);
+        $disk = \Mockery::mock(FilesystemAdapter::class);
         $disk->shouldReceive('delete')->once()->with($image->path)->andReturn(false);
         Storage::shouldReceive('disk')->once()->with('wasabi')->andReturn($disk);
 
