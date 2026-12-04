@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Account\CustomerAuthController;
+use App\Http\Controllers\Account\CustomerOrderController;
 use App\Http\Controllers\Account\WishlistController;
 use App\Http\Controllers\Admin\AdminAuthController;
 use App\Http\Controllers\Admin\AdminBrandController;
@@ -25,7 +26,9 @@ Route::prefix('account-api')->group(function (): void {
     });
 
     Route::middleware(['auth', 'customer'])->group(function (): void {
-        Route::get('/orders', [CustomerOrderController::class, 'index']);\n        Route::get('/orders/{orderNumber}', [CustomerOrderController::class, 'show']);\n        Route::post('/orders/claim', [CustomerOrderController::class, 'claim'])->middleware('throttle:5,1');\n        Route::get('/wishlist', [WishlistController::class, 'index']);
+        Route::get('/orders', [CustomerOrderController::class, 'index']);
+        Route::get('/orders/{orderNumber}', [CustomerOrderController::class, 'show']);
+        Route::post('/orders/claim', [CustomerOrderController::class, 'claim'])->middleware('throttle:5,1');\n        Route::get('/wishlist', [WishlistController::class, 'index']);
         Route::post('/wishlist/{product:slug}', [WishlistController::class, 'store']);
         Route::delete('/wishlist/{product:slug}', [WishlistController::class, 'destroy']);
     });
