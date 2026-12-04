@@ -8,7 +8,7 @@ use Symfony\\Component\\HttpFoundation\\Response;
 
 class EnsureAdmin
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ?string $ability = null): Response
     {
         $user = $request->user();
 
@@ -16,6 +16,6 @@ class EnsureAdmin
             return response()->json(['message' => 'غير مصرح بالوصول إلى لوحة الإدارة.'], 403);
         }
 
-        return $next($request);
+        if ($ability === 'orders' && ! in_array($user->role, ['super_admin', 'order_manager', 'customer_support'], true)) {\n            return response()->json(['message' => 'مش مسموح لحسابك بإدارة الطلبات.'], 403);\n        }\n\n        return $next($request);
     }
 }
