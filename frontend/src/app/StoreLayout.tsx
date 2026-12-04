@@ -1,17 +1,25 @@
 import { Link, Outlet } from 'react-router-dom'
 import { ShoppingBag, PackageSearch } from 'lucide-react'
 import { useCart } from '../features/cart/CartContext'
+import { useQuery } from '@tanstack/react-query'
+import { apiRequest } from '../lib/api'
+
+type StorefrontData = { settings: Record<string, string | null>; banners: { id: number; title: string; subtitle: string | null; image_url: string; image_alt: string | null; cta_label: string | null; cta_url: string | null }[] }
 
 export function StoreLayout() {
   const { itemCount } = useCart()
+  const storefront = useQuery({ queryKey: ['storefront'], queryFn: () => apiRequest<{ data: StorefrontData }>('storefront'), staleTime: 60_000 })
+  const settings = storefront.data?.data.settings ?? {}
+  const storeName = settings.store_name || 'مطرحك'
+  const whatsapp = (settings.whatsapp_number || '').replace(/\D/g, '')
 
   return (
     <div className="site-shell">
-      <div className="announcement">اختيارات حلوة لصغيرك… وتوصيل لحد باب البيت</div>
+      {(settings.announcement_text || 'اختيارات حلوة لصغيرك… وتوصيل لحد باب البيت') && <div className="announcement">{settings.announcement_text || 'اختيارات حلوة لصغيرك… وتوصيل لحد باب البيت'}</div>}
       <header className="site-header">
-        <Link className="brand" to="/" aria-label="مطرحك — الرئيسية">
+        <Link className="brand" to="/" aria-label={`${storeName} — الرئيسية`}>
           <span className="brand-mark">م</span>
-          <span><strong>مطرحك</strong><small>MATRAHAK</small></span>
+          <span><strong>{storeName}</strong><small>MATRAHAK</small></span>
         </Link>
 
         <nav className="desktop-nav" aria-label="القائمة الرئيسية">
@@ -25,8 +33,11 @@ export function StoreLayout() {
       </header>
       <main><Outlet /></main>
       <footer className="site-footer">
-        <div className="footer-brand"><span className="brand-mark">م</span><strong>مطرحك</strong></div>
-        <p>كل اللي بتحبيه لصغيرك… في مكان واحد.</p>
+        <div className="footer-brand"><span className="brand-mark">م</span><strong>{storeName}</strong></div>
+        <p>{settings.store_tagline || 'كل اللي بتحبيه لصغيرك… في مكان واحد.'}</p>
+        {settings.contact_phone && <p>خدمة العملاء: <a href={`tel:${settings.contact_phone}`}>{settings.contact_phone}</a></p>}
+        {whatsapp && <a className="footer-track-link" href={`https://wa.me/${whatsapp}`} target="_blank" rel="noreferrer">تواصلي معانا على واتساب</a>}
+        <div className="footer-social-links">{settings.instagram_url && <a href={settings.instagram_url} target="_blank" rel="noreferrer">إنستجرام</a>}{settings.facebook_url && <a href={settings.facebook_url} target="_blank" rel="noreferrer">فيسبوك</a>}</div>
         <Link className="footer-track-link" to="/track-order"><PackageSearch size={15}/> متابعة الطلب</Link>
         <small>© {new Date().getFullYear()} MATRAHAK. جميع الحقوق محفوظة.</small>
       </footer>
