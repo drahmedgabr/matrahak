@@ -102,6 +102,7 @@ export function CheckoutPage() {
     } catch (error) {
       if (error instanceof ApiError) {
         setErrors(error.errors ?? {})
+        if (error.errors?.coupon_code?.[0]) setCouponError(error.errors.coupon_code[0])
         setFormError(error.message)
       } else {
         setFormError('حصلت مشكلة غير متوقعة. حاولي تاني.')
