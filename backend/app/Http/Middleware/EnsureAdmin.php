@@ -24,6 +24,10 @@ class EnsureAdmin
             return response()->json(['message' => 'مش مسموح لحسابك بإدارة المنتجات والأقسام.'], 403);
         }
 
+        if ($ability === 'shipping' && ! in_array($user->role, ['super_admin', 'order_manager'], true)) {
+            return response()->json(['message' => 'مش مسموح لحسابك بإدارة مناطق الشحن.'], 403);
+        }
+
         return $next($request);
     }
 }
