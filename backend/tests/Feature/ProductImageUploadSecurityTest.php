@@ -52,6 +52,20 @@ class ProductImageUploadSecurityTest extends TestCase
         $this->assertStringStartsWith('https://wasabi.test/products/', $catalogResponse->json('data.image_url'));
     }
 
+    public function test_product_image_upload_accepts_the_five_megabyte_limit(): void
+    {
+        [$product] = $this->productFixture();
+        $admin = $this->user('upload-boundary-admin@example.test', 'super_admin');
+
+        $this->actingAs($admin)
+            ->postJson('/admin-api/products/'.$product->id.'/images', [
+                'image' => UploadedFile::fake()->image('boundary.jpg')->size(5120),
+            ])
+            ->assertCreated();
+
+        $this->assertDatabaseCount('product_images', 1);
+    }
+
     public function test_product_image_upload_rejects_files_over_five_megabytes(): void
     {
         [$product] = $this->productFixture();
