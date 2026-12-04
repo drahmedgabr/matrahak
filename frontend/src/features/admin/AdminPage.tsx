@@ -4,6 +4,7 @@ import { CatalogManager } from './CatalogManager'
 import { ShippingManager } from './ShippingManager'
 import { CouponManager } from './CouponManager'
 import { BrandManager } from './BrandManager'
+import { StorefrontManager } from './StorefrontManager'
 
 type AdminUser = { id: number; name: string; email: string; role: string }
 type AdminOrder = {
@@ -67,6 +68,7 @@ export function AdminPage() {
   const [loading, setLoading] = useState(true)
   const canManageOrders = user ? ['super_admin', 'order_manager', 'customer_support'].includes(user.role) : false
   const canManageCatalog = user ? ['super_admin', 'product_manager'].includes(user.role) : false
+  const isSuperAdmin = user?.role === 'super_admin'
   const canManageShipping = user ? ['super_admin', 'order_manager'].includes(user.role) : false
 
   const request = useCallback(async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
@@ -204,7 +206,8 @@ export function AdminPage() {
         <button className="admin-logout" onClick={logout}><LogOut size={16} /> تسجيل الخروج</button>
       </header>
       {error && <div className="admin-error" role="alert">{error}</div>}
-      {canManageCatalog && <BrandManager request={request} />}
+      {isSuperAdmin && <StorefrontManager request={request} />}
+      {canManageCatalog && <BrandManager request={request} />
       {canManageCatalog && <CatalogManager request={request} />}
       {canManageCatalog && <CouponManager request={request} />}
       {canManageShipping && <ShippingManager request={request} />}
