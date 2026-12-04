@@ -120,6 +120,33 @@ class CustomerAuthenticationTest extends TestCase
         $this->assertFalse(password_verify('another-very-strong-password', $admin->fresh()->password));
     }
 
+
+    public function test_inactive_customer_cannot_receive_or_use_a_password_reset_link(): void
+    {
+        Notification::fake();
+        $customer = User::query()->create([
+            'name' => 'Inactive Customer',
+            'email' => 'inactive-customer@example.test',
+            'password' => 'a-very-strong-password',
+            'role' => 'customer',
+            'is_active' => false,
+        ]);
+
+        $this->postJson('/account-api/password/forgot', ['email' => $customer->email])->assertOk();
+        Notification::assertNothingSent();
+
+        $token = Password::broker()->createToken($customer);
+        $this->postJson('/account-api/password/reset', [
+            'email' => $customer->email,
+            'token' => $token,
+            'password' => 'another-very-strong-password',
+            'password_confirmation' => 'another-very-strong-password',
+        ])->assertUnprocessable();
+
+        $this->assertGuest();
+        $this->assertFalse(password_verify('another-very-strong-password', $customer->fresh()->password));
+    }
+
     private function customer(): User
     {
         return User::query()->create([
