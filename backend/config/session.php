@@ -15,7 +15,8 @@ return [
     'cookie' => env('SESSION_COOKIE', Str::slug(env('APP_NAME', 'matrahak'), '_').'_session'),
     'path' => env('SESSION_PATH', '/'),
     'domain' => env('SESSION_DOMAIN'),
-    // HTTPS-only by default in production; allow an explicit override for local development.\n    'secure' => env('SESSION_SECURE_COOKIE', env('APP_ENV') === 'production'),
+    // HTTPS-only by default in production; allow an explicit override for local development.
+    'secure' => env('SESSION_SECURE_COOKIE', env('APP_ENV') === 'production'),
     'http_only' => env('SESSION_HTTP_ONLY', true),
     'same_site' => env('SESSION_SAME_SITE', 'lax'),
     'partitioned' => env('SESSION_PARTITIONED_COOKIE', false),
