@@ -56,6 +56,13 @@ Demo prices and stock are fictional. Do not use them for live checkout, real sto
 - Demo products are deliberately rejected by the order endpoint. The sample catalog is for display only.
 
 
+## Coupons and discounts
+
+- `POST /api/v1/coupons/validate` accepts a coupon code and cart variant IDs/quantities. The backend reloads product prices and availability before returning the discount preview.
+- `POST /api/v1/orders` optionally accepts `coupon_code`. The server locks the coupon row, checks its active window, minimum subtotal and remaining usage limit, then calculates the discount and increments usage within the order transaction.
+- Coupons support percentage or fixed-piastre discounts, optional minimum order subtotal, maximum discount cap, start/end times, and a usage limit. The order stores a coupon code and discount snapshot even if the coupon is later edited or removed.
+- Coupon administration is available to `super_admin` and `product_manager` roles through `GET/POST /admin-api/coupons` and `PATCH /admin-api/coupons/{id}`.
+
 ## Guest order tracking
 
 - `POST /api/v1/orders/track` requires both `order_number` and the exact phone number submitted at checkout.
