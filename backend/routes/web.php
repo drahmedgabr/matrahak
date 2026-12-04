@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\AdminCouponController;
 use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\AdminOrderController;
 use App\Http\Controllers\Admin\AdminShippingZoneController;
+use App\Http\Controllers\Admin\AdminStorefrontController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin-api')->group(function (): void {
@@ -45,6 +46,15 @@ Route::prefix('admin-api')->group(function (): void {
         Route::get('/shipping-zones', [AdminShippingZoneController::class, 'index']);
         Route::post('/shipping-zones', [AdminShippingZoneController::class, 'store']);
         Route::patch('/shipping-zones/{shippingZone}', [AdminShippingZoneController::class, 'update']);
+    });
+
+    Route::middleware(['auth', 'admin:storefront'])->group(function (): void {
+        Route::get('/storefront/settings', [AdminStorefrontController::class, 'settings']);
+        Route::put('/storefront/settings', [AdminStorefrontController::class, 'updateSettings']);
+        Route::get('/storefront/banners', [AdminStorefrontController::class, 'banners']);
+        Route::post('/storefront/banners', [AdminStorefrontController::class, 'storeBanner']);
+        Route::patch('/storefront/banners/{banner}', [AdminStorefrontController::class, 'updateBanner']);
+        Route::delete('/storefront/banners/{banner}', [AdminStorefrontController::class, 'deleteBanner']);
     });
 
     Route::middleware(['auth', 'admin:orders'])->group(function (): void {
