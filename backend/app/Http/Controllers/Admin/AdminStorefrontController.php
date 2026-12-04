@@ -82,7 +82,7 @@ class AdminStorefrontController extends Controller
         $data = $request->validate([
             'title' => [$banner ? 'sometimes' : 'required', 'string', 'max:180'],
             'subtitle' => ['nullable', 'string', 'max:500'],
-            'image_url' => [$banner ? 'sometimes' : 'required', 'url', 'max:2048'],
+            'image_url' => [$banner ? 'sometimes' : 'required', 'url', 'regex:/^https:\\/\\//i', 'max:2048'],
             'image_alt' => ['nullable', 'string', 'max:255'],
             'cta_label' => ['nullable', 'string', 'max:80'],
             'cta_url' => ['nullable', 'string', 'max:2048'],
@@ -92,8 +92,16 @@ class AdminStorefrontController extends Controller
             'is_active' => ['sometimes', 'boolean'],
         ]);
 
-        if (! empty($data['cta_url']) && ! str_starts_with($data['cta_url'], '/')) {
-            validator(['url' => $data['cta_url']], ['url' => ['url', 'max:2048']])->validate();
+        if (! empty($data['cta_url'])) {
+            $ctaUrl = $data['cta_url'];
+            $isInternalPath = str_starts_with($ctaUrl, '/')
+                && ! str_starts_with($ctaUrl, '//')
+                && ! str_contains($ctaUrl, '\\\\')
+                && ! preg_match('/[\\x00-\\x1F\\x7F]/', $ctaUrl);
+
+            if (! $isInternalPath) {
+                validator(['url' => $ctaUrl], ['url' => ['required', 'url', 'regex:/^https:\\/\\//i', 'max:2048']])->validate();
+            }
         }
 
         return $data;
