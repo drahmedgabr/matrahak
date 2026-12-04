@@ -15,7 +15,7 @@ Arabic-first e-commerce platform for children's clothing and related products in
 - [~] Phase 3 — Storefront (home, searchable shop, product details, persistent cart, and guest checkout and public order tracking UI committed)
 - [~] Phase 4 — Cart and Checkout (persistent cart, guest order submission, stock reservation, shipping zone selection, server-side delivery fee calculation, coupon validation and discount application, confirmation state, and public order tracking implemented)
 - [~] Phase 5 — Admin Dashboard (session-based admin login, role-guarded order and catalog management, dashboard KPIs, variant stock adjustments, secure product image uploads, shipping zone and fee management, server-calculated checkout delivery, coupon administration and redemption, and status history implemented)
-- [~] Phase 6 — Security and Testing (53 backend tests / 233 assertions pass without PHPUnit warnings; frontend production build passes; customer/admin authorization and upload controls reviewed; full OWASP and end-to-end review remains pending)
+- [~] Phase 6 — Security and Testing (54 backend tests / 236 assertions pass without PHPUnit warnings; frontend production build passes; customer/admin authorization and upload controls reviewed, including a product-image path-traversal regression test; full OWASP and end-to-end review remains pending)
 - [~] Phase 7 — Optimization and Deployment (vendor chunking, lazy banner loading, and homepage query caching implemented and CI-verified; reproducible lockfiles, hosting preflight, deployment, backup and production smoke tests remain pending)
 
 See [the architecture and implementation plan](documentation/architecture.md).
