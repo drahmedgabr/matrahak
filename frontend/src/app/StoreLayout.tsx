@@ -1,5 +1,5 @@
 import { Link, Outlet } from 'react-router-dom'
-import { ShoppingBag, PackageSearch } from 'lucide-react'
+import { ShoppingBag, PackageSearch, Heart } from 'lucide-react'
 import { useCart } from '../features/cart/CartContext'
 import { useQuery } from '@tanstack/react-query'
 import { apiRequest } from '../lib/api'
@@ -28,6 +28,7 @@ export function StoreLayout() {
           <Link to="/shop">تسوقي حسب القسم</Link>
           <Link to="/track-order">تتبعي طلبك</Link>
           <Link to="/account">حسابي</Link>
+          <Link to="/wishlist"><Heart size={14} /> المفضلة</Link>
         </nav>
         <Link className="header-cart-link" to="/cart" aria-label={`سلة التسوق، ${itemCount} منتجات`}>
           <ShoppingBag size={19} /><span>السلة</span><b>{itemCount}</b>
