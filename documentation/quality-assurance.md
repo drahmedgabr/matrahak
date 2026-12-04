@@ -46,6 +46,35 @@ The backend suite now runs against both in-memory SQLite and MySQL 8.4/InnoDB in
 
 The source review found backend role checks on customer/admin routes, customer ownership checks before returning order details, a restricted public tracking response (no address or internal notes), generic password-reset responses that do not reveal account existence, rate limits on login/registration/password reset/order submission/coupon validation/order tracking, and image upload MIME/size checks with private Wasabi storage. The static storefront now ships a CSP policy and successful admin mutations are audited without storing request payloads. These are code-level observations, not proof of security in the deployed environment; real-host header enforcement, CSRF behavior, proxy handling, and audit-log operational controls still need staging verification.
 
+
+### Source-level review checkpoint — 2026-12-04
+
+The following items were checked directly against the current `main` source. These are code-review observations only; they do not replace staging verification.
+
+**CSRF flow**
+
+- Account and admin endpoints are registered through Laravel's `web:` route group in `backend/bootstrap/app.php`, rather than the stateless API route group. They therefore use Laravel's web middleware stack, including CSRF validation under the normal production middleware configuration.
+- Both account and admin frontends first request their respective `/csrf` endpoint, retain the session token, and send it in the `X-CSRF-TOKEN` header on subsequent state-changing requests. Requests include same-origin credentials.
+- Current feature tests cover authentication and session flows, but do not explicitly demonstrate rejection of a missing/invalid CSRF token. Confirm this behavior on staging with a real browser/session; do not infer production CSRF enforcement solely from the existing CI suite.
+
+**CSP and transport headers**
+
+- The static storefront policy is in `frontend/public/.htaccess`; the current policy restricts scripts to self, blocks objects and framing, and allows `connect-src 'self'`. It permits HTTPS images and the configured Google Fonts origins.
+- CI checks that the CSP text is copied into `frontend/dist/.htaccess`; it does not prove Apache/LiteSpeed has `mod_headers` enabled or that the browser receives/enforces the policy.
+- If the deployed API is moved to a separate origin, its exact HTTPS origin must be added to `connect-src` and verified. The current same-origin frontend request paths are consistent with the existing policy.
+- HSTS is conditional in the Laravel middleware on a secure request and in the static host file on the HTTPS environment variable. Verify the effective scheme behind the actual hosting proxy and inspect response headers in a browser.
+
+**Administrative audit log access and retention**
+
+- `RecordAdminAuditLog` is attached to authenticated admin route groups. It records successful POST/PUT/PATCH/DELETE operations, actor, route, first route-bound model subject (when present), response status, IP address, and user agent. It intentionally does not store request bodies.
+- Current routes expose no audit-log listing or export endpoint; the reviewed code does not provide an in-app audit-log viewer. Access is therefore through the database/hosting operations unless a separately protected viewer is added.
+- The migration indexes `created_at` and subject identifiers, but no retention duration, purge command, scheduled cleanup, or archival policy was found in the reviewed source.
+- **Release decision required:** choose and document an audit-log retention period and who is authorized to access/export logs. Until that policy is approved and operational controls are verified, mark audit-log access/retention as open. Avoid adding an arbitrary deletion period because it could remove records needed for investigations.
+
+**Review outcome**
+
+No source-level reason was found to bypass the staging checks. The CSRF token flow is wired in the inspected routes and frontend, while the effective CSRF behavior, CSP/header enforcement, proxy HTTPS detection, and audit-log operational policy remain deployment/business decisions requiring evidence from staging.
+
 ## Manual staging smoke test
 
 1. Deploy the exact tested commit to a staging environment, not production.
