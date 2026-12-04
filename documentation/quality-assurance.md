@@ -2,14 +2,14 @@
 
 ## Latest automated verification
 
-The GitHub Actions workflow for commit `ade803ce430349ac2060951cd5216d421ef27e08` completed successfully:
+The GitHub Actions workflow for commit `ad6c16f1708a30c9e9706506631dc7805ae26e6b` completed successfully:
 
 - Backend PHP syntax checks: passed.
-- Laravel feature suite on SQLite: **71 tests passed, 1 MySQL-only concurrency test skipped, 317 assertions**.
-- Laravel feature suite on **MySQL 8.4 / InnoDB**: **72 tests passed, 320 assertions**, including the simultaneous checkout/overselling test.
+- Laravel feature suite on SQLite: **73 tests passed, 1 MySQL-only concurrency test skipped, 333 assertions**.
+- Laravel feature suite on **MySQL 8.4 / InnoDB**: **74 tests passed, 338 assertions**, including the simultaneous checkout/overselling test.
 - Frontend TypeScript check and Vite production build: passed.
-- Playwright browser E2E: **4 tests passed** across desktop Chromium and mobile Chromium (customer checkout with coupon validation/order tracking and admin order confirmation).
-- CI run: https://github.com/drahmedgabr/matrahak/actions/runs/47335851973
+- Playwright browser E2E: **6 tests passed** across desktop Chromium and mobile Chromium (customer registration with validation recovery, wishlist add/remove, guest checkout with coupon validation/order tracking, and admin order confirmation).
+- CI run: https://github.com/drahmedgabr/matrahak/actions/runs/47337579254
 
 The backend suite now runs against both in-memory SQLite and MySQL 8.4/InnoDB in CI. The MySQL-only concurrency test starts two independent PHP processes behind a shared barrier and submits separate checkout requests for the same final unit. It verifies exactly one request succeeds, one is rejected, one order is created, and stock ends at zero. This exercises simultaneous requests and InnoDB row locking in CI, but does not establish compatibility with the exact MySQL version and configuration on the Namecheap hosting plan.
 
@@ -22,19 +22,26 @@ The backend suite now runs against both in-memory SQLite and MySQL 8.4/InnoDB in
 - Catalog filtering and sorting, wishlist authorization, public/private storefront settings, and endpoint rate limits.
 - Private product-image upload lifecycle using Laravel storage fakes, MIME/size validation, failure handling, legacy deletion traversal protection, and temporary URL expiry configuration.
 - Baseline HTTP security headers.
+- Sensitive account/admin API responses use `Cache-Control: no-store, private` with `Pragma: no-cache` and `Expires: 0`; regression tests ensure public API responses are not forced into that private policy.
+- Session cookies default to `Secure` when `APP_ENV=production` (unless explicitly overridden with `SESSION_SECURE_COOKIE).
 - Simultaneous MySQL/InnoDB checkout race: two independent PHP processes compete for the last unit; exactly one order succeeds and inventory does not become negative.
 - Browser-level smoke journeys with mocked API responses; these verify UI flows and request payloads but do not replace live backend integration tests.
 
 ## Release blockers / verification still required
 
-- [ ] Extend browser E2E coverage for customer registration/login, wishlist, coupon application, validation/error paths, and additional admin roles. Current Playwright coverage exercises guest checkout/order tracking and customer-support order confirmation on desktop and mobile using mocked APIs.
+- [ ] Extend browser E2E coverage for existing-customer login/password reset, more validation/error paths, and additional admin roles. Current Playwright coverage includes customer registration with password-confirmation failure/recovery, wishlist add/remove, guest checkout with coupon/order tracking, and customer-support order confirmation on desktop and mobile using mocked APIs.
 - [ ] Verify the exact MySQL/InnoDB version and configuration used by hosting, then run staging migrations and checkout/inventory smoke tests there. CI now includes a simultaneous MySQL checkout race test, but staging behavior still needs verification.
 - [ ] Verify real Wasabi credentials, private bucket access, signed GET URL behavior, upload, replace, delete, failure handling, and expiry/refresh against a non-production bucket.
 - [ ] Verify production SMTP delivery for password reset.
 - [ ] Verify Namecheap CLI PHP, PHP extensions, Composer, MySQL, writable directories, symlink/rewrite behavior, HTTPS/proxy behavior, and document-root routing.
 - [ ] Test backup and recovery, including a database backup before any production migration.
-- [ ] Complete a manual OWASP-oriented review of authentication/session handling, authorization, input validation, file handling, API exposure, dependency risk, and deployment configuration.
+- [ ] Complete the manual OWASP-oriented review. Source review has covered authentication/session flows, role middleware, customer order ownership, public tracking data, password-reset enumeration, upload validation, and rate limits; still assess CSP for the static frontend, CSRF behavior in a real browser, Composer/npm advisories, full admin audit coverage, and production proxy/HTTPS configuration.
+- [ ] Add a general admin audit trail for sensitive catalog, coupon, shipping, banner, and store-setting changes. Order status history and inventory movements are currently recorded, but they do not cover every administrative edit.
 - [ ] Populate and verify the real catalog, approved product photography, shipping areas/fees, customer support details, and store policies. Demo products must not be used for live orders.
+
+## Manual security review notes
+
+The source review found backend role checks on customer/admin routes, customer ownership checks before returning order details, a restricted public tracking response (no address or internal notes), generic password-reset responses that do not reveal account existence, rate limits on login/registration/password reset/order submission/coupon validation/order tracking, and image upload MIME/size checks with private Wasabi storage. These are code-level observations, not proof of security in the deployed environment. The absence of a configured Content-Security-Policy and a complete cross-feature admin audit trail remain explicit gaps.
 
 ## Manual staging smoke test
 
