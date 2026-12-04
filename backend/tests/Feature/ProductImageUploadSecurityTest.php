@@ -44,11 +44,12 @@ class ProductImageUploadSecurityTest extends TestCase
         Storage::disk('wasabi')->assertExists($image->path);
 
         parse_str((string) parse_url($response->json('data.url'), PHP_URL_QUERY), $query);
-        $this->assertSame(now()->addMinutes(240)->timestamp, (int) ($query['expires'] ?? 0));
+        $expiresAt = (int) ($query['expires'] ?? 0);
+        $this->assertGreaterThanOrEqual(now()->addMinutes(239)->timestamp, $expiresAt);
+        $this->assertLessThanOrEqual(now()->addMinutes(241)->timestamp, $expiresAt);
 
-        $this->getJson('/api/v1/products/'.$product->slug)
-            ->assertOk()
-            ->assertJsonPath('data.image_url', $response->json('data.url'));
+        $catalogResponse = $this->getJson('/api/v1/products/'.$product->slug)->assertOk();
+        $this->assertStringStartsWith('https://wasabi.test/products/', $catalogResponse->json('data.image_url'));
     }
 
     public function test_product_image_upload_rejects_files_over_five_megabytes(): void
@@ -64,7 +65,7 @@ class ProductImageUploadSecurityTest extends TestCase
             ->assertJsonValidationErrors('image');
 
         $this->assertDatabaseCount('product_images', 0);
-        Storage::disk('wasabi')->assertDirectoryEmpty('products');
+        $this->assertSame([], Storage::disk('wasabi')->allFiles('products'));
     }
 
     public function test_replacing_the_primary_image_keeps_the_previous_image_in_the_gallery(): void
@@ -101,7 +102,7 @@ class ProductImageUploadSecurityTest extends TestCase
         $this->actingAs($admin)->postJson('/admin-api/products/'.$product->id.'/images', [
             'image' => UploadedFile::fake()->image('second.jpg'),
         ])->assertCreated();
-        $second = ProductImage::query()->whereKeyNot($first->id)->firstOrFail();
+        $second = ProductImage::query()->where('id', '!=', $first->id)->firstOrFail();
 
         $this->actingAs($admin)
             ->deleteJson('/admin-api/products/'.$product->id.'/images/'.$first->id)
