@@ -7,10 +7,12 @@ use App\Models\InventoryMovement;
 use App\Models\Order;
 use App\Models\OrderStatusHistory;
 use App\Models\ProductVariant;
+use App\Models\ShippingZone;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
@@ -21,7 +23,6 @@ class OrderController extends Controller
             'customer.name' => ['required', 'string', 'max:160'],
             'customer.phone' => ['required', 'string', 'min:8', 'max:30'],
             'customer.email' => ['nullable', 'email', 'max:255'],
-            'customer.city' => ['required', 'string', 'max:120'],
             'customer.address' => ['required', 'string', 'max:500'],
             'customer.address_details' => ['nullable', 'string', 'max:500'],
             'customer.notes' => ['nullable', 'string', 'max:2000'],
