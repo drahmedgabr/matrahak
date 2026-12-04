@@ -1,4 +1,6 @@
 import { Link, Outlet } from 'react-router-dom'
+import { ShoppingBag } from 'lucide-react'
+import { useCart } from '../features/cart/CartContext'
 
 export function StoreLayout() {
   return (
