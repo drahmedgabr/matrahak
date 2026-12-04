@@ -56,7 +56,7 @@ class OrderController extends Controller
         }
 
         try {
-            $order = DB::transaction(function () use ($validated, $idempotencyKey, $requestHash): Order {
+            $order = DB::transaction(function () use ($validated, $idempotencyKey, $requestHash, $request): Order {
             DB::table('idempotency_requests')->insert([
                 'idempotency_key' => $idempotencyKey,
                 'request_hash' => $requestHash,
@@ -136,6 +136,7 @@ class OrderController extends Controller
             }
             $customer = $validated['customer'];
             $order = Order::query()->create([
+                'user_id' => $request->user()?->id,
                 'order_number' => 'MH-'.Str::upper(Str::random(10)),
                 'customer_name' => $customer['name'],
                 'phone' => $customer['phone'],

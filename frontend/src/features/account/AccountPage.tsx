@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { KeyRound, LogIn, LogOut, UserRound, UserPlus } from 'lucide-react'
+import { CustomerOrders } from './CustomerOrders'
 
 type Customer = { id: number; name: string; email: string }
 type Mode = 'login' | 'register' | 'forgot' | 'reset'
@@ -156,6 +157,7 @@ export function AccountPage() {
         </div>
         {notice && <p className="account-notice" role="status">{notice}</p>}
         {error && <p className="account-error" role="alert">{error}</p>}
+        <CustomerOrders />
         <div className="account-actions">
           <Link className="primary-button" to="/shop">ابدئي التسوق</Link>
           <button className="account-secondary-button" onClick={() => void logout()} disabled={busy}><LogOut size={16} /> تسجيل الخروج</button>

@@ -25,6 +25,8 @@ Route::prefix('account-api')->group(function (): void {
     });
 
     Route::middleware(['auth', 'customer'])->group(function (): void {
+        Route::get('/orders', [CustomerOrderController::class, 'index']);
+        Route::get('/orders/{order}', [CustomerOrderController::class, 'show']);
         Route::get('/wishlist', [WishlistController::class, 'index']);
         Route::post('/wishlist/{product:slug}', [WishlistController::class, 'store']);
         Route::delete('/wishlist/{product:slug}', [WishlistController::class, 'destroy']);

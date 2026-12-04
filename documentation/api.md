@@ -103,6 +103,9 @@ Wishlist endpoints require an authenticated, active customer session and CSRF pr
 - `GET /account-api/wishlist` returns the signed-in customer's saved, currently published non-demo products.
 - `POST /account-api/wishlist/{product-slug}` saves a published non-demo product. Repeating the request is safe and does not create duplicates.
 - `DELETE /account-api/wishlist/{product-slug}` removes the product from that customer's list.
+- `GET /account-api/orders` returns the authenticated customer's paginated order history.
+- `GET /account-api/orders/{order-id}` returns that customer's order items, totals, delivery area, and public status timeline. Orders belonging to other customers return 404.
+- New orders placed during an authenticated customer session are associated with that account. Existing guest orders remain unlinked and must still be tracked using order number and phone; no automatic phone-number matching is performed.
 - Wishlist records are stored per customer and remain available across devices. Guest users and administrator accounts cannot access these endpoints; guest checkout remains unchanged.
 
 ## Admin API
