@@ -56,18 +56,50 @@ class OrderStatusWorkflowTest extends TestCase
         $this->assertSame(0, OrderStatusHistory::query()->where('order_id', $order->id)->count());
     }
 
-    public function test_delivered_order_is_terminal_and_cannot_be_cancelled(): void
+    public function test_admin_can_cancel_dispatched_or_delivered_orders_with_a_note_without_automatically_restocking(): void
     {
-        $manager = $this->admin('order_manager', 'workflow-delivered@example.test');
-        $order = $this->order('delivered');
+        $manager = $this->admin('order_manager', 'workflow-late-cancel@example.test');
 
-        $this->actingAs($manager)
-            ->patchJson('/admin-api/orders/'.$order->id.'/status', [
+        foreach (['out_for_delivery', 'delivered'] as $status) {
+            $category = Category::query()->create([
+                'name' => 'Kids', 'slug' => 'late-cancel-'.uniqid(), 'is_active' => true,
+            ]);
+            $product = Product::query()->create([
+                'category_id' => $category->id, 'name' => 'Returned Set',
+                'slug' => 'late-cancel-'.uniqid(), 'status' => 'published', 'is_demo' => false,
+            ]);
+            $variant = ProductVariant::query()->create([
+                'product_id' => $product->id, 'sku' => 'LATE-'.uniqid(),
+                'price_piastres' => 10000, 'stock_quantity' => 0, 'is_active' => true,
+            ]);
+            $order = $this->order($status);
+            $order->items()->create([
+                'product_variant_id' => $variant->id,
+                'product_name' => 'Returned Set',
+                'variant_sku' => $variant->sku,
+                'quantity' => 1,
+                'unit_price_piastres' => 10000,
+                'line_total_piastres' => 10000,
+            ]);
+
+            $this->actingAs($manager)
+                ->patchJson('/admin-api/orders/'.$order->id.'/status', ['status' => 'cancelled'])
+                ->assertUnprocessable()->assertJsonValidationErrors(['note']);
+
+            $this->patchJson('/admin-api/orders/'.$order->id.'/status', [
                 'status' => 'cancelled',
-            ])
-            ->assertUnprocessable()->assertJsonValidationErrors(['status']);
+                'note' => 'تم الإلغاء بقرار الإدارة بعد مراجعة حالة الشحنة',
+            ])->assertOk();
 
-        $this->assertSame('delivered', $order->fresh()->status);
+            $this->assertSame('cancelled', $order->fresh()->status);
+            $this->assertSame(0, $variant->fresh()->stock_quantity);
+            $this->assertDatabaseHas('order_status_histories', [
+                'order_id' => $order->id,
+                'from_status' => $status,
+                'to_status' => 'cancelled',
+                'note' => 'تم الإلغاء بقرار الإدارة بعد مراجعة حالة الشحنة',
+            ]);
+        }
     }
 
     private function admin(string $role, string $email): User
