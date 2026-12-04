@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useSearchParams, Link } from 'react-router-dom'
 import { apiRequest } from '../../lib/api'
+import { WishlistButton } from '../wishlist/WishlistButton'
 
 type Product = {
   id: number
@@ -160,7 +161,8 @@ export function ShopPage() {
       {products.length > 0 && (
         <div className="product-grid shop-product-grid">
           {products.map((product) => (
-            <Link className="product-card" to={'/products/' + product.slug} key={product.id}>
+            <div className="wishlist-product" key={product.id}>
+            <Link className="product-card" to={'/products/' + product.slug}>
               <div className="product-image-wrap">
                 {product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" /> : <div className="product-image-placeholder">مطرحك</div>}
                 {product.is_demo && <span className="demo-label">بيانات تجريبية</span>}
@@ -173,6 +175,8 @@ export function ShopPage() {
                 <strong>{product.price_from_piastres !== null ? price(product.price_from_piastres) : 'السعر قريبًا'}</strong>
               </div>
             </Link>
+            <WishlistButton slug={product.slug} />
+          </div>
           ))}
         </div>
       )}
