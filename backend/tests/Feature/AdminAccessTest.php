@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\ShippingZone;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -82,6 +83,27 @@ class AdminAccessTest extends TestCase
             'reason' => 'initial_stock',
             'quantity_change' => 3,
         ]);
+    }
+
+    public function test_order_manager_can_manage_shipping_zones(): void
+    {
+        $admin = User::query()->create([
+            'name' => 'Order Manager',
+            'email' => 'shipping@example.test',
+            'password' => 'a-strong-test-password',
+            'role' => 'order_manager',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->postJson('/admin-api/shipping-zones', [
+                'governorate' => 'الغربية',
+                'area' => 'المحلة الكبرى',
+                'fee_piastres' => 3500,
+                'estimated_days' => 2,
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.fee_piastres', 3500);
     }
 
     public function test_product_manager_cannot_access_order_management(): void
