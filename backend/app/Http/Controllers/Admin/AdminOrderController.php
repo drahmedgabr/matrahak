@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Coupon;
 use App\Models\InventoryMovement;
 use App\Models\Order;
 use App\Models\ProductVariant;
@@ -109,6 +110,13 @@ class AdminOrderController extends Controller
             if ($next === $lockedOrder->status) return;
 
             if ($next === 'cancelled') {
+                if ($lockedOrder->coupon_id) {
+                    $coupon = Coupon::query()->whereKey($lockedOrder->coupon_id)->lockForUpdate()->first();
+                    if ($coupon && $coupon->usage_count > 0) {
+                        $coupon->decrement('usage_count');
+                    }
+                }
+
                 foreach ($lockedOrder->items()->whereNotNull('product_variant_id')->get() as $item) {
                     $variant = ProductVariant::query()->whereKey($item->product_variant_id)->lockForUpdate()->first();
                     if (! $variant) continue;
