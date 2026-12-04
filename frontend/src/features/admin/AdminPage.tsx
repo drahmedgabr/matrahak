@@ -57,6 +57,7 @@ export function AdminPage() {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [loading, setLoading] = useState(true)
+  const canManageOrders = user ? ['super_admin', 'order_manager', 'customer_support'].includes(user.role) : false
 
   const request = useCallback(async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
     const response = await fetch(`/admin-api/${path}`, {
@@ -120,8 +121,8 @@ export function AdminPage() {
 
   useEffect(() => {
     if (!user) return
-    void Promise.all([loadDashboard(), loadOrders()]).catch((reason: Error) => setError(reason.message))
-  }, [user, loadDashboard, loadOrders])
+    void Promise.all([loadDashboard(), ...(canManageOrders ? [loadOrders()] : [])]).catch((reason: Error) => setError(reason.message))
+  }, [user, canManageOrders, loadDashboard, loadOrders])
 
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -199,7 +200,7 @@ export function AdminPage() {
         <article><Users/><span>العملاء المسجلون</span><strong>{dashboard?.customers_count ?? '—'}</strong></article>
         <article><Wallet/><span>إيراد الطلبات المستلمة</span><strong>{money(dashboard?.revenue_piastres ?? 0)}</strong></article>
       </section>
-      <section className="admin-panel">
+      {canManageOrders && <section className="admin-panel">
         <div className="admin-section-heading"><div><h2>إدارة الطلبات</h2><p>ابحثي برقم الطلب أو اسم العميل أو رقم الموبايل.</p></div><button className="admin-refresh" onClick={() => void Promise.all([loadOrders(), loadDashboard()])}><RefreshCw size={15}/> تحديث</button></div>
         <div className="admin-filters">
           <label className="admin-search"><Search size={16}/><input placeholder="رقم الطلب، الاسم، الموبايل" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void loadOrders() }}/></label>
@@ -213,7 +214,7 @@ export function AdminPage() {
           </table>
           {!orders.length && <p className="admin-empty">مفيش طلبات مطابقة للبحث.</p>}
         </div>
-      </section>
+      </section>}
       {selected && (
         <section className="admin-panel admin-order-details">
           <div className="admin-section-heading"><div><h2>تفاصيل {selected.order_number}</h2><p>{selected.customer_name} — {selected.phone}</p></div><button className="admin-close" onClick={() => setSelected(null)}>إغلاق</button></div>
