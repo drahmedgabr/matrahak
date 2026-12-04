@@ -19,7 +19,7 @@ Build in a Node-capable local or CI environment:
 
 ```bash
 cd frontend
-npm ci
+npm install
 npm run build
 ```
 
