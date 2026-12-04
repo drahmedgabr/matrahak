@@ -97,7 +97,7 @@ export function HomePage() {
                   <span className="category-symbol">{style.symbol}</span>
                   <span className="category-info"><strong>{category.name}</strong><small>{category.products_count} منتج · {style.subtitle}</small></span>
                   <span className="category-arrow"><ArrowLeft size={17} /></span>
-                </a>
+                </Link>
               )
             })}
           </div>
