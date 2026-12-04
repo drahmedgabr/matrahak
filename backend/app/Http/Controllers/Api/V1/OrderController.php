@@ -50,7 +50,7 @@ class OrderController extends Controller
             JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
         ));
 
-        $existing = DB::table('idempotency_requests')->where('key', $idempotencyKey)->first();
+        $existing = DB::table('idempotency_requests')->where('idempotency_key', $idempotencyKey)->first();
         if ($existing) {
             return $this->replayOrReject($existing, $requestHash);
         }
@@ -58,7 +58,7 @@ class OrderController extends Controller
         try {
             $order = DB::transaction(function () use ($validated, $idempotencyKey, $requestHash): Order {
             DB::table('idempotency_requests')->insert([
-                'key' => $idempotencyKey,
+                'idempotency_key' => $idempotencyKey,
                 'request_hash' => $requestHash,
                 'order_id' => null,
                 'created_at' => now(),
@@ -190,13 +190,13 @@ class OrderController extends Controller
             }
 
             DB::table('idempotency_requests')
-                ->where('key', $idempotencyKey)
+                ->where('idempotency_key', $idempotencyKey)
                 ->update(['order_id' => $order->id, 'updated_at' => now()]);
 
             return $order;
             });
         } catch (QueryException $exception) {
-            $existing = DB::table('idempotency_requests')->where('key', $idempotencyKey)->first();
+            $existing = DB::table('idempotency_requests')->where('idempotency_key', $idempotencyKey)->first();
             if (! $existing) {
                 throw $exception;
             }
