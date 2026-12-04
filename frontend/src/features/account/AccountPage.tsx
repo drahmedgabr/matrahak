@@ -11,7 +11,7 @@ function firstError(payload: any): string {
 }
 
 type CustomerOrder = { order_number: string; status: string; total_piastres: number; created_at: string; items_count: number }
-type OrderDetails = CustomerOrder & { items: Array<{ product_name: string; variant_sku: string | null; variant_attributes: Array<{ attribute: string; value: string }>; quantity: number; unit_price_piastres: number; line_total_piastres: number }>; status_history: Array<{ from_status: string | null; to_status: string; created_at: string }> }
+type OrderDetails = CustomerOrder & { subtotal_piastres: number; shipping_piastres: number; discount_piastres: number; items: Array<{ product_name: string; variant_sku: string | null; variant_attributes: Array<{ attribute: string; value: string }>; quantity: number; unit_price_piastres: number; line_total_piastres: number }>; status_history: Array<{ from_status: string | null; to_status: string; created_at: string }> }
 
 const orderStatusLabels: Record<string, string> = {
   pending_confirmation: 'في انتظار التأكيد',
