@@ -83,6 +83,19 @@ Demo prices and stock are fictional. Do not use them for live checkout, real sto
 - Each zone stores governorate, area, delivery fee in piastres, optional free-shipping threshold, estimated delivery days, active status, and display order.
 - The order endpoint recalculates fees from database values; browser-submitted fees and totals are never trusted.
 
+## Customer accounts
+
+Customer account endpoints use the same-origin Laravel web session and CSRF protection under `/account-api`:
+
+- `GET /account-api/csrf` initializes the session and returns the CSRF token.
+- `POST /account-api/register` creates a customer account; role and active state are assigned by the server. Passwords require at least 12 characters and confirmation.
+- `POST /account-api/login` and `POST /account-api/logout`; `GET /account-api/me` returns the signed-in customer profile.
+- `POST /account-api/password/forgot` sends a one-time reset link when the email belongs to a customer account. The response does not disclose whether an address is registered.
+- `POST /account-api/password/reset` accepts the emailed token, email, and confirmed new password. Reset tokens expire after 60 minutes and cannot be used to reset administrator accounts.
+- Registration and login are limited to 5 attempts per minute; reset-link requests are limited to 3 per minute. Existing guest checkout and guest order tracking remain available without an account.
+
+Password reset email delivery requires production SMTP configuration. Set `FRONTEND_URL` to the public HTTPS storefront URL and configure `MAIL_MAILER=smtp`, `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_SCHEME`, `MAIL_FROM_ADDRESS`, and `MAIL_FROM_NAME`. The example environment uses the log mailer for local development only; it does not deliver email.
+
 ## Admin API
 
 Admin routes use the same-origin Laravel web session and CSRF protection under `/admin-api`:
