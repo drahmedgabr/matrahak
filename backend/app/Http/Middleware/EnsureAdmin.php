@@ -20,6 +20,10 @@ class EnsureAdmin
             return response()->json(['message' => 'مش مسموح لحسابك بإدارة الطلبات.'], 403);
         }
 
+        if ($ability === 'catalog' && ! in_array($user->role, ['super_admin', 'product_manager'], true)) {
+            return response()->json(['message' => 'مش مسموح لحسابك بإدارة المنتجات والأقسام.'], 403);
+        }
+
         return $next($request);
     }
 }
