@@ -12,10 +12,11 @@ export function StoreLayout() {
   const settings = storefront.data?.data.settings ?? {}
   const storeName = settings.store_name || 'مطرحك'
   const whatsapp = (settings.whatsapp_number || '').replace(/\D/g, '')
+  const announcement = settings.announcement_text === undefined ? 'اختيارات حلوة لصغيرك… وتوصيل لحد باب البيت' : settings.announcement_text
 
   return (
     <div className="site-shell">
-      {(settings.announcement_text || 'اختيارات حلوة لصغيرك… وتوصيل لحد باب البيت') && <div className="announcement">{settings.announcement_text || 'اختيارات حلوة لصغيرك… وتوصيل لحد باب البيت'}</div>}
+      {announcement && <div className="announcement">{announcement}</div>}
       <header className="site-header">
         <Link className="brand" to="/" aria-label={`${storeName} — الرئيسية`}>
           <span className="brand-mark">م</span>
