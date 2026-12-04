@@ -12,6 +12,7 @@ use App\Models\ShippingZone;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -20,7 +21,9 @@ class OrderController extends Controller
 {
     public function store(Request $request): JsonResponse
     {
+        $request->merge(['idempotency_key' => $request->header('Idempotency-Key')]);
         $validated = $request->validate([
+            'idempotency_key' => ['required', 'uuid'],
             'customer.name' => ['required', 'string', 'max:160'],
             'customer.phone' => ['required', 'string', 'min:8', 'max:30'],
             'customer.email' => ['nullable', 'email', 'max:255'],
@@ -34,7 +37,33 @@ class OrderController extends Controller
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:10'],
         ]);
 
-        $order = DB::transaction(function () use ($validated): Order {
+        $idempotencyKey = (string) $validated['idempotency_key'];
+        unset($validated['idempotency_key']);
+        $fingerprintPayload = $validated;
+        $fingerprintPayload['items'] = collect($validated['items'])
+            ->sortBy('variant_id')->values()->all();
+        $fingerprintPayload['coupon_code'] = isset($validated['coupon_code'])
+            ? strtoupper(trim($validated['coupon_code']))
+            : null;
+        $requestHash = hash('sha256', json_encode(
+            $this->canonicalize($fingerprintPayload),
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR,
+        ));
+
+        $existing = DB::table('idempotency_requests')->where('key', $idempotencyKey)->first();
+        if ($existing) {
+            return $this->replayOrReject($existing, $requestHash);
+        }
+
+        try {
+            $order = DB::transaction(function () use ($validated, $idempotencyKey, $requestHash): Order {
+            DB::table('idempotency_requests')->insert([
+                'key' => $idempotencyKey,
+                'request_hash' => $requestHash,
+                'order_id' => null,
+                'created_at' => now(),
+                'updated_at' => now(),
+            ]);
             $preparedItems = [];
             $subtotal = 0;
 
@@ -160,9 +189,44 @@ class OrderController extends Controller
                 ]);
             }
 
-            return $order;
-        });
+            DB::table('idempotency_requests')
+                ->where('key', $idempotencyKey)
+                ->update(['order_id' => $order->id, 'updated_at' => now()]);
 
+            return $order;
+            });
+        } catch (QueryException $exception) {
+            $existing = DB::table('idempotency_requests')->where('key', $idempotencyKey)->first();
+            if (! $existing) {
+                throw $exception;
+            }
+
+            return $this->replayOrReject($existing, $requestHash);
+        }
+
+        return $this->orderResponse($order, 201);
+    }
+
+    private function replayOrReject(object $record, string $requestHash): JsonResponse
+    {
+        if (! hash_equals($record->request_hash, $requestHash)) {
+            return response()->json([
+                'message' => 'مفتاح الطلب مستخدم بالفعل مع بيانات مختلفة. حدّثي الصفحة وحاولي مرة تانية.',
+            ], 409);
+        }
+
+        $order = $record->order_id ? Order::query()->find($record->order_id) : null;
+        if (! $order) {
+            return response()->json([
+                'message' => 'الطلب قيد المعالجة. حاولي تاني بعد لحظات بنفس المحاولة.',
+            ], 409);
+        }
+
+        return $this->orderResponse($order, 200);
+    }
+
+    private function orderResponse(Order $order, int $status): JsonResponse
+    {
         return response()->json([
             'data' => [
                 'order_number' => $order->order_number,
@@ -176,6 +240,21 @@ class OrderController extends Controller
                 'total_piastres' => $order->total_piastres,
                 'message' => 'تم استلام طلبك، وفريقنا هيتواصل معاكي لتأكيد التوفر ومصاريف التوصيل.',
             ],
-        ], 201);
+        ], $status);
+    }
+
+    private function canonicalize(array $value): array
+    {
+        foreach ($value as $key => $item) {
+            if (is_array($item)) {
+                $value[$key] = $this->canonicalize($item);
+            }
+        }
+
+        if (! array_is_list($value)) {
+            ksort($value);
+        }
+
+        return $value;
     }
 }
