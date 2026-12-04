@@ -13,6 +13,7 @@ All catalog endpoints are public and return JSON. Prices are integer piastres (E
 | GET | `/products` | Paginated published product list |
 | GET | `/products/{slug}` | Product details, images, variants, and attributes |
 | GET | `/shipping-zones` | Active delivery zones and fees |
+| POST | `/coupons/validate` | Validate a coupon against server-calculated cart prices |
 | POST | `/orders` | Create a guest cash-on-delivery order |
 | POST | `/orders/track` | Track an order using order number and phone |
 
