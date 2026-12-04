@@ -61,6 +61,8 @@ class AdminOrderController extends Controller
             'address_details' => $order->address_details,
             'customer_notes' => $order->customer_notes,
             'shipping_piastres' => $order->shipping_piastres,
+            'coupon_code' => $order->coupon_code,
+            'discount_piastres' => $order->discount_piastres,
             'items' => $order->items->map(fn ($item): array => [
                 'product_name' => $item->product_name,
                 'variant_sku' => $item->variant_sku,
