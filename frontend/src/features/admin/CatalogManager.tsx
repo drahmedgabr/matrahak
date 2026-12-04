@@ -115,6 +115,23 @@ export function CatalogManager({ request }: { request: AdminRequest }) {
     }
   }
 
+  async function uploadImages(productId: number, files: File[]) {
+    setSaving(true)
+    setError('')
+    try {
+      for (const file of files) {
+        const form = new FormData()
+        form.append('image', file)
+        await request(`products/${productId}/images`, { method: 'POST', body: form })
+      }
+      await refresh()
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'تعذر رفع الصور.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   async function deleteProduct(id: number) {
     if (!window.confirm('هيتم إخفاء المنتج من المتجر. متأكدة؟')) return
     try {
@@ -206,7 +223,7 @@ export function CatalogManager({ request }: { request: AdminRequest }) {
               <h3>المنتجات ({products.length})</h3>
               {products.map((product) => <article className="catalog-product-row" key={product.id}>
                 <div className="catalog-product-main">{product.image_url ? <img src={product.image_url} alt="" /> : <span className="catalog-product-placeholder"><Package size={20}/></span>}<div><strong>{product.name}</strong><small>{product.category?.name ?? 'بدون قسم'} · {product.slug}{product.is_demo ? ' · تجريبي' : ''}</small></div></div>
-                <div className="catalog-product-actions"><span className={product.status === 'published' ? 'admin-status status-delivered' : 'admin-status'}>{product.status === 'published' ? 'منشور' : 'مسودة'}</span><button onClick={() => void toggleProduct(product)}>{product.status === 'published' ? 'إخفاء' : 'نشر'}</button><button className="catalog-delete" onClick={() => void deleteProduct(product.id)}><Trash2 size={13}/></button></div>
+                <div className="catalog-product-actions"><span className={product.status === 'published' ? 'admin-status status-delivered' : 'admin-status'}>{product.status === 'published' ? 'منشور' : 'مسودة'}</span><button onClick={() => void toggleProduct(product)}>{product.status === 'published' ? 'إخفاء' : 'نشر'}</button><label className="catalog-upload-button">رفع صور<input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={saving} onChange={(event) => { const files = event.currentTarget.files; if (files?.length) void uploadImages(product.id, Array.from(files)); event.currentTarget.value = '' }}/></label><button className="catalog-delete" onClick={() => void deleteProduct(product.id)}><Trash2 size={13}/></button></div>
                 <div className="catalog-variant-list">{product.variants.map((variant) => <div key={variant.id}><span><b>{variant.sku}</b> · {money(variant.sale_price_piastres ?? variant.price_piastres)} · المخزون: {variant.stock_quantity}<small>{variant.attributes.map((attribute) => attribute.value).join(' / ')}</small></span><span className="catalog-stock-actions"><button disabled={variant.stock_quantity <= 0} onClick={() => void adjustStock(variant, -1)}>−</button><button onClick={() => void adjustStock(variant, 1)}>+</button></span></div>)}</div>
               </article>)}
             </div>
