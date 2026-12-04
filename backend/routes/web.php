@@ -13,7 +13,7 @@ use App\Http\Controllers\Admin\AdminShippingZoneController;
 use App\Http\Controllers\Admin\AdminStorefrontController;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('account-api')->group(function (): void {
+Route::prefix('account-api')->middleware('sensitive')->group(function (): void {
     Route::get('/csrf', [CustomerAuthController::class, 'csrf']);
     Route::post('/register', [CustomerAuthController::class, 'register'])->middleware('throttle:5,1');
     Route::post('/login', [CustomerAuthController::class, 'login'])->middleware('throttle:5,1');
@@ -34,7 +34,7 @@ Route::prefix('account-api')->group(function (): void {
     });
 });
 
-Route::prefix('admin-api')->group(function (): void {
+Route::prefix('admin-api')->middleware('sensitive')->group(function (): void {
     Route::get('/csrf', [AdminAuthController::class, 'csrf']);
     Route::post('/login', [AdminAuthController::class, 'login'])->middleware('throttle:5,1');
 
