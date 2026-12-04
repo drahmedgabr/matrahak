@@ -32,10 +32,12 @@ class CatalogFilteringTest extends TestCase
         $matching = $this->product($category, $brand, 'matching-set', 25000, $small);
         $this->product($category, $brand, 'expensive-set', 65000, $large);
 
-        $this->getJson('/api/v1/products?brand=matrahak-test&min_price=20000&max_price=30000&attributes[size]=2-3%20%D8%B3%D9%86%D9%88%D8%A7%D8%AA')
-            ->assertOk()
-            ->assertJsonPath('data.0.slug', $matching->slug)
-            ->assertJsonPath('total', 1);
+        $this->getJson('/api/v1/products?brand=matrahak-test')
+            ->assertOk()->assertJsonPath('total', 2);
+        $this->getJson('/api/v1/products?min_price=20000&max_price=30000')
+            ->assertOk()->assertJsonPath('data.0.slug', $matching->slug)->assertJsonPath('total', 1);
+        $this->getJson('/api/v1/products?attributes%5Bsize%5D=2-3%20%D8%B3%D9%86%D9%88%D8%A7%D8%AA')
+            ->assertOk()->assertJsonPath('data.0.slug', $matching->slug)->assertJsonPath('total', 1);
     }
 
     public function test_catalog_can_sort_products_by_effective_variant_price(): void
