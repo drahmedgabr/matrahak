@@ -22,6 +22,9 @@ type Product = {
   category: { name: string; slug: string } | null
 }
 
+type Banner = { id: number; title: string; subtitle: string | null; image_url: string; image_alt: string | null; cta_label: string | null; cta_url: string | null }
+type StorefrontData = { settings: Record<string, string | null>; banners: Banner[] }
+
 type ApiCollection<T> = {
   data: T[]
 }
@@ -47,6 +50,8 @@ const formatPrice = (piastres: number) =>
   }).format(piastres / 100)
 
 export function HomePage() {
+  const storefrontQuery = useQuery({ queryKey: ['storefront'], queryFn: () => apiRequest<{ data: StorefrontData }>('storefront'), staleTime: 60_000 })
+  const banners = storefrontQuery.data?.data.banners ?? []
   const categoriesQuery = useQuery({
     queryKey: ['catalog', 'categories'],
     queryFn: () => apiRequest<ApiCollection<Category>>('categories'),
@@ -62,23 +67,34 @@ export function HomePage() {
 
   return (
     <>
-      <section className="hero">
-        <div className="hero-copy">
-          <span className="eyebrow"><Sparkles size={15} /> اختيارات معمولة بحب</span>
-          <h1>كل يوم حكاية<br /><em>ستايل جديد</em> لصغيرك</h1>
-          <p>اكتشفي قطع مريحة وشكلها يفرّح، واختاري اللي يناسب مغامراتهم كل يوم.</p>
-          <a className="primary-button" href="#categories">اكتشفي مجموعتنا <ArrowLeft size={18} /></a>
-          <div className="hero-note"><span>✳</span> اختيارات حلوة، وراحة طول اليوم</div>
-        </div>
-        <div className="hero-art" aria-label="رسمة توضيحية لملابس أطفال">
-          <div className="art-orbit orbit-one" />
-          <div className="art-orbit orbit-two" />
-          <div className="art-sun">✳</div>
-          <div className="art-card card-back"><span>NEW</span><div className="shirt shirt-blue" /></div>
-          <div className="art-card card-front"><span>Little joys</span><div className="shirt shirt-peach" /></div>
-          <div className="art-sticker">made<br />with love ♡</div>
-        </div>
-      </section>
+      {banners.length > 0 ? (
+        <section className="home-banner" aria-label="عروض المتجر">
+          {banners.slice(0, 3).map((banner) => (
+            <article className="home-banner-slide" key={banner.id}>
+              <img src={banner.image_url} alt={banner.image_alt ?? banner.title} />
+              <div className="home-banner-copy"><span className="eyebrow">مطرحك</span><h1>{banner.title}</h1>{banner.subtitle && <p>{banner.subtitle}</p>}{banner.cta_label && banner.cta_url && <Link className="primary-button" to={banner.cta_url}>{banner.cta_label}<ArrowLeft size={18}/></Link>}</div>
+            </article>
+          ))}
+        </section>
+      ) : (
+        <section className="hero">
+          <div className="hero-copy">
+            <span className="eyebrow"><Sparkles size={15} /> اختيارات معمولة بحب</span>
+            <h1>كل يوم حكاية<br /><em>ستايل جديد</em> لصغيرك</h1>
+            <p>اكتشفي قطع مريحة وشكلها يفرّح، واختاري اللي يناسب مغامراتهم كل يوم.</p>
+            <a className="primary-button" href="#categories">اكتشفي مجموعتنا <ArrowLeft size={18} /></a>
+            <div className="hero-note"><span>✳</span> اختيارات حلوة، وراحة طول اليوم</div>
+          </div>
+          <div className="hero-art" aria-label="رسمة توضيحية لملابس أطفال">
+            <div className="art-orbit orbit-one" />
+            <div className="art-orbit orbit-two" />
+            <div className="art-sun">✳</div>
+            <div className="art-card card-back"><span>NEW</span><div className="shirt shirt-blue" /></div>
+            <div className="art-card card-front"><span>Little joys</span><div className="shirt shirt-peach" /></div>
+            <div className="art-sticker">made<br />with love ♡</div>
+          </div>
+        </section>
+      )}
 
       <section className="section categories-section" id="categories">
         <div className="section-heading">
