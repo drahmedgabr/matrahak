@@ -527,3 +527,6 @@ button { font: inherit; }
   .banner-row > .admin-status { grid-column: 2; justify-self: start; }
   .banner-actions { grid-column: 3; grid-row: 1 / span 2; }
 }
+
+.order-success .success-actions { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 14px; }
+.order-success .success-actions .continue-shopping { margin: 0; }
