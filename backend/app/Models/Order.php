@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Order extends Model
 {
     protected $fillable = [
-        'order_number', 'customer_name', 'phone', 'email', 'city', 'shipping_zone_id', 'shipping_governorate', 'shipping_area', 'address',
+        'order_number', 'customer_name', 'phone', 'email', 'city', 'shipping_zone_id', 'shipping_governorate', 'shipping_area', 'coupon_id', 'coupon_code', 'discount_piastres', 'address',
         'address_details', 'customer_notes', 'subtotal_piastres',
         'shipping_piastres', 'total_piastres', 'status', 'payment_method',
     ];
@@ -19,8 +19,14 @@ class Order extends Model
         return [
             'subtotal_piastres' => 'integer',
             'shipping_piastres' => 'integer',
+            'discount_piastres' => 'integer',
             'total_piastres' => 'integer',
         ];
+    }
+
+    public function coupon(): BelongsTo
+    {
+        return $this->belongsTo(Coupon::class);
     }
 
     public function shippingZone(): BelongsTo
