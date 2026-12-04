@@ -86,6 +86,7 @@ Admin routes use the same-origin Laravel web session and CSRF protection under `
 - `GET /admin-api/me` and `POST /admin-api/logout`.
 - `GET /admin-api/dashboard` — overview KPIs; only delivered orders contribute to revenue.
 - `GET /admin-api/orders`, `GET /admin-api/orders/{id}`, `PATCH /admin-api/orders/{id}/status`.
+- `GET/POST /admin-api/brands`, `PATCH/DELETE /admin-api/brands/{id}`; brands with linked products cannot be deleted and should be deactivated instead.
 - `GET/POST /admin-api/categories`, `PATCH/DELETE /admin-api/categories/{id}`.
 - `GET /admin-api/attributes` supplies configured variant values.
 - `POST /admin-api/products/{id}/images` accepts multiple sequential image uploads (JPEG, PNG, WebP; up to 5 MB each); `DELETE /admin-api/products/{id}/images/{image}` removes an image.
