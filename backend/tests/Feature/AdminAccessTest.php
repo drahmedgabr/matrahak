@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -45,6 +46,42 @@ class AdminAccessTest extends TestCase
             ->getJson('/admin-api/categories')
             ->assertOk()
             ->assertJsonPath('data', []);
+    }
+
+    public function test_super_admin_can_create_a_product_and_initial_stock(): void
+    {
+        $admin = User::query()->create([
+            'name' => 'Store Admin',
+            'email' => 'catalog-admin@example.test',
+            'password' => 'a-strong-test-password',
+            'role' => 'super_admin',
+            'is_active' => true,
+        ]);
+        $category = Category::query()->create([
+            'name' => 'Girls',
+            'slug' => 'girls-test',
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($admin)
+            ->postJson('/admin-api/products', [
+                'category_id' => $category->id,
+                'name' => 'Cotton Set',
+                'slug' => 'cotton-set-test',
+                'status' => 'published',
+                'variants' => [[
+                    'sku' => 'TEST-COTTON-01',
+                    'price_piastres' => 12500,
+                    'stock_quantity' => 3,
+                ]],
+            ])
+            ->assertCreated()
+            ->assertJsonPath('data.is_demo', false);
+
+        $this->assertDatabaseHas('inventory_movements', [
+            'reason' => 'initial_stock',
+            'quantity_change' => 3,
+        ]);
     }
 
     public function test_product_manager_cannot_access_order_management(): void
