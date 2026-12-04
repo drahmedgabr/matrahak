@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { LogOut, Package, ShoppingBag, Users, Wallet, RefreshCw, Search } from 'lucide-react'
 import { CatalogManager } from './CatalogManager'
+import { ShippingManager } from './ShippingManager'
 
 type AdminUser = { id: number; name: string; email: string; role: string }
 type AdminOrder = {
@@ -27,6 +28,8 @@ type OrderDetails = AdminOrder & {
   address_details: string | null
   customer_notes: string | null
   shipping_piastres: number
+  shipping_governorate: string | null
+  shipping_area: string | null
   items: { product_name: string; variant_sku: string; variant_attributes: { attribute: string; value: string }[] | null; quantity: number; unit_price_piastres: number; line_total_piastres: number }[]
   status_history: { from_status: string | null; to_status: string; note: string | null; changed_by: string | null; created_at: string }[]
 }
@@ -60,6 +63,7 @@ export function AdminPage() {
   const [loading, setLoading] = useState(true)
   const canManageOrders = user ? ['super_admin', 'order_manager', 'customer_support'].includes(user.role) : false
   const canManageCatalog = user ? ['super_admin', 'product_manager'].includes(user.role) : false
+  const canManageShipping = user ? ['super_admin', 'order_manager'].includes(user.role) : false
 
   const request = useCallback(async <T,>(path: string, init: RequestInit = {}): Promise<T> => {
     const response = await fetch(`/admin-api/${path}`, {
@@ -197,6 +201,7 @@ export function AdminPage() {
       </header>
       {error && <div className="admin-error" role="alert">{error}</div>}
       {canManageCatalog && <CatalogManager request={request} />}
+      {canManageShipping && <ShippingManager request={request} />}
       <section className="admin-kpis">
         <article><Package/><span>المنتجات</span><strong>{dashboard?.products_count ?? '—'}</strong></article>
         <article><ShoppingBag/><span>الطلبات</span><strong>{dashboard?.orders_count ?? '—'}</strong></article>
@@ -221,7 +226,7 @@ export function AdminPage() {
       {selected && (
         <section className="admin-panel admin-order-details">
           <div className="admin-section-heading"><div><h2>تفاصيل {selected.order_number}</h2><p>{selected.customer_name} — {selected.phone}</p></div><button className="admin-close" onClick={() => setSelected(null)}>إغلاق</button></div>
-          <div className="admin-customer-data"><span>العنوان: {selected.city}، {selected.address} {selected.address_details ?? ''}</span>{selected.email && <span>البريد: {selected.email}</span>}{selected.customer_notes && <span>ملاحظات العميل: {selected.customer_notes}</span>}</div>
+          <div className="admin-customer-data"><span>منطقة التوصيل: {selected.shipping_governorate ?? selected.city} — {selected.shipping_area ?? '—'}</span><span>العنوان: {selected.address} {selected.address_details ?? ''}</span>{selected.email && <span>البريد: {selected.email}</span>}{selected.customer_notes && <span>ملاحظات العميل: {selected.customer_notes}</span>}</div>
           <div className="admin-order-items">{selected.items.map((item, index) => <div key={index}><span>{item.product_name} × {item.quantity}<small>{(item.variant_attributes ?? []).map((attribute) => attribute.value).join(' / ')}</small></span><strong>{money(item.line_total_piastres)}</strong></div>)}</div>
           <div className="admin-status-editor">
             <label>تحديث الحالة<select value={newStatus} onChange={(event) => setNewStatus(event.target.value)}>{STATUSES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
