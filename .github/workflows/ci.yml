@@ -41,3 +41,24 @@ jobs:
       - name: Run backend tests
         working-directory: backend
         run: php artisan test --display-warnings
+
+
+  frontend-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: Install pinned Playwright test runner
+        working-directory: frontend
+        run: npm install --no-save --package-lock=false --no-audit --no-fund @playwright/test@1.57.0
+      - name: Install Chromium
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: Run desktop and mobile browser journeys
+        working-directory: frontend
+        run: npm run test:e2e
