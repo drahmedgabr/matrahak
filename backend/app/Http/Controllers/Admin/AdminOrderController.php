@@ -55,6 +55,8 @@ class AdminOrderController extends Controller
         return response()->json(['data' => [
             ...$this->present($order),
             'email' => $order->email,
+            'shipping_governorate' => $order->shipping_governorate,
+            'shipping_area' => $order->shipping_area,
             'address' => $order->address,
             'address_details' => $order->address_details,
             'customer_notes' => $order->customer_notes,
@@ -143,6 +145,8 @@ class AdminOrderController extends Controller
             'customer_name' => $order->customer_name,
             'phone' => $order->phone,
             'city' => $order->city,
+            'shipping_governorate' => $order->shipping_governorate,
+            'shipping_area' => $order->shipping_area,
             'total_piastres' => $order->total_piastres,
             'status' => $order->status,
             'created_at' => $order->created_at?->toIso8601String(),
