@@ -1,0 +1,34 @@
+# cPanel Deployment Notes
+
+## Target layout
+
+Keep the repository checkout and application source outside `public_html`. A typical account layout is:
+
+```text
+/home/ACCOUNT/projects/matrahak/
+  frontend/       # source and build workspace
+  backend/        # Laravel source, .env, vendor, storage
+/home/ACCOUNT/domains/DOMAIN/public_html/  # only the configured public entry point/build if required
+```
+
+Prefer configuring the domain document root to a dedicated public deployment directory outside `public_html`, if the hosting plan allows it. If the account requires `public_html`, deploy only public build artifacts and the minimum reviewed entry point there. Never expose Laravel source, `.env`, `vendor`, logs, or private storage.
+
+## Frontend build
+
+Build in a Node-capable local or CI environment:
+
+```bash
+cd frontend
+npm ci
+npm run build
+```
+
+Upload the contents of `frontend/dist` to the configured frontend document root. Configure Apache fallback routing for the React application after confirming the host supports the required rewrite rules.
+
+## Laravel API
+
+Install production dependencies and configure the Laravel public directory as the API entry point. Route the frontend API prefix to Laravel using a same-domain rewrite or a dedicated API subdomain. The final routing configuration depends on the cPanel document-root options.
+
+Before deploying, verify PHP 8.2+, required PHP extensions, Composer 2 availability, MySQL compatibility, HTTPS, rewrite support, upload limits, cron availability, and symlink policy. The actual hosting plan has not yet been inspected; do not treat this guide as a verified deployment recipe.
+
+Set production values securely, especially `APP_ENV=production`, `APP_DEBUG=false`, `APP_KEY`, database credentials, allowed origins, and secure session settings. Back up the database before migrations. Run migrations intentionally and verify permissions and API health after deployment.
