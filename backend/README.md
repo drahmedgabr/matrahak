@@ -39,4 +39,19 @@ Prices are stored in piastres to avoid floating-point rounding. For example, EGP
 
 Run `php artisan migrate:status` to inspect migration state and `php artisan migrate:rollback` only when you understand the impact on existing data.
 
+## Demo catalog (preview only)
+
+After installing dependencies and configuring a **non-production preview database**, run:
+
+```bash
+php artisan migrate
+php artisan db:seed --class=DemoCatalogSeeder
+```
+
+The demo seeder creates sample categories, a demo brand, size/color attributes, six sample products, variants, placeholder inventory, and Unsplash image URLs. It is intentionally separate from the default seeding flow and can be rerun without creating duplicate demo products.
+
+Demo product records have `is_demo = true` and use `demo-` slugs / `DEMO-` SKUs. Their prices and stock are fictional; do not use them to accept real orders or report actual inventory. Do not run this seeder against production data. Replace the demo records and images when the real catalog is ready.
+
+The preview images are temporary third-party hotlinks. Their availability, performance, and continued suitability are not guaranteed; for production, obtain approved product photography and store optimized copies in your own media storage. Unsplash photo references used here: [baby outfit flat lay](https://unsplash.com/photos/baby-clothes-sandals-and-toy-camera-flat-lay-72l_I4s-hss), [kids clothing display](https://unsplash.com/photos/a-closet-full-of-clothes-SkWflzXpvcw), and [children's outfit portrait](https://unsplash.com/photos/a-young-boy-wearing-a-vest-and-tie-EZe0ZvC1u_c).
+
 Do not commit the real `.env` file. Configure production secrets outside the web document root.
