@@ -31,6 +31,12 @@ Route::prefix('admin-api')->group(function (): void {
         Route::delete('/products/{product}', [AdminCatalogController::class, 'deleteProduct']);
     });
 
+    Route::middleware(['auth', 'admin:shipping'])->group(function (): void {
+        Route::get('/shipping-zones', [AdminShippingZoneController::class, 'index']);
+        Route::post('/shipping-zones', [AdminShippingZoneController::class, 'store']);
+        Route::patch('/shipping-zones/{shippingZone}', [AdminShippingZoneController::class, 'update']);
+    });
+
     Route::middleware(['auth', 'admin:orders'])->group(function (): void {
         Route::get('/orders', [AdminOrderController::class, 'index']);
         Route::get('/orders/{order}', [AdminOrderController::class, 'show']);
