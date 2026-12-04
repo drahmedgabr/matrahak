@@ -13,8 +13,6 @@ export function StoreLayout() {
         <nav className="desktop-nav" aria-label="القائمة الرئيسية">
           <Link to="/">الرئيسية</Link>
           <Link to="/shop">تسوقي حسب القسم</Link>
-          <Link to="/shop">وصل حديثًا</Link>
-          <Link to="/shop">العروض</Link>
         </nav>
       </header>
       <main><Outlet /></main>
