@@ -8,7 +8,8 @@ import { CartPage } from './features/cart/CartPage'
 import { CheckoutPage } from './features/cart/CheckoutPage'
 import { AdminPage } from './features/admin/AdminPage'
 
-export const router = createBrowserRouter([\n  { path: '/admin', element: <AdminPage /> },
+export const router = createBrowserRouter([
+  { path: '/admin', element: <AdminPage /> },
   {
     element: <StoreLayout />,
     errorElement: <NotFoundPage />,
