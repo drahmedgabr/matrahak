@@ -11,7 +11,7 @@ Arabic-first e-commerce platform for children's clothing and related products in
 ## Current status
 
 - [x] Phase 1 — Analysis and Architecture
-- [~] Phase 2 — Foundation (Laravel 13 / PHP 8.3–8.5 baseline, frontend/backend scaffolds, and initial catalog migrations committed; dependency installation and runtime verification pending)
+- [~] Phase 2 — Foundation (Laravel 13 / PHP 8.3–8.5 baseline, frontend/backend scaffolds, and initial catalog migrations and Eloquent models committed; dependency installation and runtime verification pending)
 - [ ] Phase 3 — Storefront
 - [ ] Phase 4 — Cart and Checkout
 - [ ] Phase 5 — Admin Dashboard
