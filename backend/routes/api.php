@@ -16,6 +16,7 @@ Route::prefix('v1')->group(function (): void {
     ]));
 
     Route::get('/categories', [CatalogController::class, 'categories']);
+    Route::get('/catalog-filters', [CatalogController::class, 'filters']);
     Route::get('/products', [CatalogController::class, 'products']);
     Route::get('/products/{slug}', [CatalogController::class, 'show']);
     Route::post('/coupons/validate', [CouponController::class, 'validateCode'])->middleware('throttle:5,1');
