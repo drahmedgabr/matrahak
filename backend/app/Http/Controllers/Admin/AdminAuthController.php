@@ -66,6 +66,6 @@ class AdminAuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return response()->json(['message' => 'تم تسجيل الخروج.']);
+        return response()->json(['message' => 'تم تسجيل الخروج.', 'csrf_token' => csrf_token()]);
     }
 }
