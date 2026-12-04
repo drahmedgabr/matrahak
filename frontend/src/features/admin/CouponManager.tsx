@@ -44,7 +44,7 @@ export function CouponManager({ request }: { request: AdminRequest }) {
   function edit(coupon: Coupon) {
     setEditingId(coupon.id)
     setForm({
-      code: coupon.code, type: coupon.type, value: String(coupon.value),
+      code: coupon.code, type: coupon.type, value: coupon.type === 'percentage' ? String(coupon.value) : String(coupon.value / 100),
       minimum: String(coupon.minimum_subtotal_piastres / 100),
       maximum: coupon.maximum_discount_piastres === null ? '' : String(coupon.maximum_discount_piastres / 100),
       usageLimit: coupon.usage_limit === null ? '' : String(coupon.usage_limit),
