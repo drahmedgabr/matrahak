@@ -1,4 +1,3 @@
-import { Heart, Search, ShoppingBag, UserRound } from 'lucide-react'
 import { Link, Outlet } from 'react-router-dom'
 
 export function StoreLayout() {
@@ -17,13 +16,6 @@ export function StoreLayout() {
           <a href="#new-arrivals">وصل حديثًا</a>
           <a href="#offers">العروض</a>
         </nav>
-
-        <div className="header-actions">
-          <button className="icon-button" aria-label="بحث"><Search size={20} /></button>
-          <button className="icon-button" aria-label="المفضلة"><Heart size={20} /></button>
-          <button className="icon-button" aria-label="حسابي"><UserRound size={20} /></button>
-          <button className="cart-button" aria-label="سلة المشتريات"><ShoppingBag size={19} /><span>السلة</span><b>0</b></button>
-        </div>
       </header>
       <main><Outlet /></main>
       <footer className="site-footer">
