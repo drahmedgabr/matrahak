@@ -487,3 +487,43 @@ button { font: inherit; }
 .brand-actions button:disabled { opacity: .35; cursor: not-allowed; }
 @media (max-width: 900px) { .brand-manager-grid { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .brand-row { grid-template-columns: 38px minmax(0, 1fr) auto; } .brand-row > .admin-status { grid-column: 2; justify-self: start; } .brand-actions { grid-column: 3; grid-row: 1 / span 2; } }
+
+
+/* Storefront-managed banners and public settings */
+.home-banner { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 14px; padding: 28px max(5vw, 22px) 20px; max-width: 1440px; margin: 0 auto; }
+.home-banner-slide { position: relative; min-height: 330px; overflow: hidden; display: flex; align-items: center; border-radius: 8px 26px 8px 8px; background: #eee8df; isolation: isolate; }
+.home-banner-slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #201b18cc 0%, #201b184d 58%, transparent 100%); z-index: -1; }
+.home-banner-slide > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.home-banner-copy { width: min(520px, 82%); padding: clamp(24px, 4vw, 46px); color: #fff; }
+.home-banner-copy .eyebrow { color: #f6ddc4; }
+.home-banner-copy h1 { margin: 12px 0; font-size: clamp(25px, 4vw, 42px); line-height: 1.4; }
+.home-banner-copy p { color: #fff; font-size: 12px; line-height: 2; margin-bottom: 20px; }
+.home-banner-copy .primary-button { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+.storefront-manager .admin-section-heading h2 { display: flex; align-items: center; gap: 8px; }
+.store-settings-form { display: grid; gap: 14px; margin-top: 18px; padding: 17px; border: 1px solid #eeeae4; border-radius: 6px 15px 6px 6px; background: #faf9f7; }
+.store-settings-form h3, .banner-form h3, .banner-list h3 { margin: 0 0 5px; font-size: 14px; }
+.store-settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.store-settings-grid label { display: grid; gap: 6px; color: #6e685e; font-size: 10px; }
+.store-settings-grid input { min-width: 0; width: 100%; border: 1px solid #ded8ce; border-radius: 5px; background: #fff; padding: 10px; font: inherit; font-size: 11px; }
+.store-settings-form .primary-button, .banner-form .primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: fit-content; border: 0; cursor: pointer; }
+.storefront-notice { margin-top: 12px; padding: 10px 12px; border-radius: 5px; background: #edf4ed; color: #486b4b; font-size: 11px; }
+.banner-admin-layout { display: grid; grid-template-columns: minmax(240px, .8fr) minmax(0, 1.2fr); gap: 18px; margin-top: 20px; align-items: start; }
+.banner-form { display: grid; gap: 12px; }
+.banner-list { display: grid; gap: 8px; }
+.banner-row { display: grid; grid-template-columns: 86px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 10px; border: 1px solid #eeeae4; border-radius: 5px 12px 5px 5px; }
+.banner-row > img { width: 86px; height: 62px; object-fit: cover; border-radius: 4px; background: #f3eee5; }
+.banner-row > div:nth-child(2) { min-width: 0; display: grid; gap: 4px; font-size: 11px; }
+.banner-row small { color: #888176; font-size: 9px; }
+.banner-actions { display: flex; gap: 5px; }
+.banner-actions button { display: grid; place-items: center; border: 1px solid #e3ddd3; background: #fff; color: #806a4e; border-radius: 5px; padding: 7px; cursor: pointer; }
+.footer-social-links { display: flex; justify-content: center; gap: 14px; margin: 8px 0; font-size: 11px; }
+@media (max-width: 900px) { .banner-admin-layout { grid-template-columns: 1fr; } }
+@media (max-width: 560px) {
+  .home-banner { padding: 16px 14px; }
+  .home-banner-slide { min-height: 280px; }
+  .store-settings-grid { grid-template-columns: 1fr; }
+  .banner-row { grid-template-columns: 70px minmax(0, 1fr) auto; }
+  .banner-row > img { width: 70px; height: 56px; }
+  .banner-row > .admin-status { grid-column: 2; justify-self: start; }
+  .banner-actions { grid-column: 3; grid-row: 1 / span 2; }
+}
