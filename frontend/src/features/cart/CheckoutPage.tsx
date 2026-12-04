@@ -19,7 +19,6 @@ const money = (value: number) => new Intl.NumberFormat('ar-EG', { style: 'curren
 
 export function CheckoutPage() {
   const { items, subtotalPiastres, clearCart } = useCart()
-  const navigate = useNavigate()
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState('')
   const [submitting, setSubmitting] = useState(false)
