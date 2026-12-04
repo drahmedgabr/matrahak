@@ -137,6 +137,7 @@ class OrderController extends Controller
             $customer = $validated['customer'];
             $order = Order::query()->create([
                 'user_id' => $request->user()?->id,
+                'user_id' => $request->user()?->id,
                 'order_number' => 'MH-'.Str::upper(Str::random(10)),
                 'customer_name' => $customer['name'],
                 'phone' => $customer['phone'],
