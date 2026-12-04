@@ -11,7 +11,7 @@ Arabic-first e-commerce platform for children's clothing and related products in
 ## Current status
 
 - [x] Phase 1 — Analysis and Architecture
-- [ ] Phase 2 — Foundation
+- [~] Phase 2 — Foundation (scaffold committed; dependency installation and runtime verification pending)
 - [ ] Phase 3 — Storefront
 - [ ] Phase 4 — Cart and Checkout
 - [ ] Phase 5 — Admin Dashboard
