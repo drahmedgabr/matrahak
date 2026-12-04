@@ -40,7 +40,7 @@ class AdminStorefrontController extends Controller
         foreach ($data['settings'] as $key => $value) {
             if (! in_array($key, self::SETTING_KEYS, true)) continue;
             if (in_array($key, ['instagram_url', 'facebook_url'], true) && $value !== null && $value !== '') {
-                validator(['url' => $value], ['url' => ['url', 'max:2048']])->validate();
+                validator(['url' => $value], ['url' => ['required', 'url', 'regex:/^https:\\/\\//i', 'max:2048']])->validate();
             }
             StoreSetting::query()->updateOrCreate(
                 ['key' => $key],
@@ -96,7 +96,7 @@ class AdminStorefrontController extends Controller
             $ctaUrl = $data['cta_url'];
             $isInternalPath = str_starts_with($ctaUrl, '/')
                 && ! str_starts_with($ctaUrl, '//')
-                && ! str_contains($ctaUrl, '\\\\')
+                && ! str_contains($ctaUrl, '\\')
                 && ! preg_match('/[\\x00-\\x1F\\x7F]/', $ctaUrl);
 
             if (! $isInternalPath) {
